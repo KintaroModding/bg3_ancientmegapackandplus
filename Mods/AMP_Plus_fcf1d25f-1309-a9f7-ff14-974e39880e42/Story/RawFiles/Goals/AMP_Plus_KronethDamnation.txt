@@ -1,0 +1,35 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+// the base kill does not remove the body from the party, so the party is cleared on death
+
+IF
+Died((CHARACTER)_Char)
+AND
+DB_AMP_Kroneth_DeathBlacklist(_Char)
+AND
+NOT DB_Avatars((CHARACTER)_Char)
+THEN
+PROC_GLO_PartyMembers_Remove((CHARACTER)_Char,1);
+
+// an avatar leaves only through another character of the same user
+
+IF
+Died((CHARACTER)_Char)
+AND
+DB_AMP_Kroneth_DeathBlacklist(_Char)
+AND
+DB_Avatars((CHARACTER)_Char)
+AND
+GetHostCharacter((CHARACTER)_Host)
+AND
+_Host != _Char
+THEN
+PROC_GLO_PartyMembers_Remove((CHARACTER)_Char,(CHARACTER)_Host,1,1);
+
+EXITSECTION
+
+ENDEXITSECTION

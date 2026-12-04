@@ -1,0 +1,17 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+// Isobel fights the Marcus assault as a story ally, the base force-boss pass skips allies,
+// so the flag is set at level load
+
+IF
+LevelGameplayStarted("SCL_Main_A", _)
+THEN
+SetIsBoss(S_GLO_Isobel_263bfbfc-6160-46f4-a9e1-1089cdb5c211, 1);
+
+EXITSECTION
+
+ENDEXITSECTION

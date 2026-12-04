@@ -1,8 +1,89 @@
 Version 1
 SubGoalCombiner SGC_AND
 INITSECTION
-
 KBSECTION
+
+IF
+LevelGameplayStarted(_, _)
+AND
+NOT DB_AMP_Plus_CampChest_Ver(1)
+THEN
+PROC_AMP_Plus_CampChest_Reseed();
+
+IF
+SavegameLoaded()
+AND
+NOT DB_AMP_Plus_CampChest_Ver(1)
+THEN
+PROC_AMP_Plus_CampChest_Reseed();
+
+PROC
+PROC_AMP_Plus_CampChest_Reseed()
+AND
+DB_AMP_Plus_CampChest_Ver((INTEGER)_Old)
+THEN
+NOT DB_AMP_Plus_CampChest_Ver(_Old);
+
+PROC
+PROC_AMP_Plus_CampChest_Reseed()
+THEN
+PROC_AMP_Plus_CampChest_Purge();
+
+PROC
+PROC_AMP_Plus_CampChest_Reseed()
+THEN
+DB_AMP_Plus_CampChest_Ver(1);
+DB_AMP_Plus_CampChest_Root((ITEMROOT)CONT_PlayerCampChest_A_96eab9d1-74b1-42f7-b1ad-061a9fcea8c4);
+DB_AMP_Plus_CampChest_Root((ITEMROOT)CONT_PlayerCampChest_B_f68b5862-887c-4adf-b9f8-bb29e4d73b0f);
+DB_AMP_Plus_CampChest_Root((ITEMROOT)CONT_PlayerCampChest_C_b5de2260-8e6b-4c2f-91eb-6f3133682a2f);
+DB_AMP_Plus_CampChest_Root((ITEMROOT)CONT_PlayerCampChest_D_9b293d36-29f0-460c-bc81-2bdd4610a478);
+
+PROC
+PROC_AMP_Plus_CampChest_Purge()
+AND
+DB_AMP_Plus_CampChest_Root((ITEMROOT)_Tpl)
+THEN
+NOT DB_AMP_Plus_CampChest_Root(_Tpl);
+PROC_AMP_Plus_CampChest_Purge();
+
+// Removing the toggle passive does not remove an aura that is already active.
+IF
+DB_AMP_AutoLoot_Disabled(1)
+AND
+DB_PartyMembers(_C)
+AND
+HasActiveStatus(_C, "AMP_AL_AURA", 1)
+THEN
+RemoveStatus(_C, "AMP_AL_AURA", NULL_00000000-0000-0000-0000-000000000000);
+
+IF
+DB_AMP_AutoLoot_Disabled(1)
+AND
+DB_Players(_P)
+AND
+HasActiveStatus(_P, "AMP_AL_AURA", 1)
+THEN
+RemoveStatus(_P, "AMP_AL_AURA", NULL_00000000-0000-0000-0000-000000000000);
+
+// Container events can remain queued after the master switch is turned off.
+IF
+DB_AMP_AutoLoot_Disabled(1)
+THEN
+PROC_AMP_Plus_AutoLoot_Stop();
+
+PROC
+PROC_AMP_Plus_AutoLoot_Stop()
+THEN
+TimerCancel("AMP_AL_PostCombatLoot");
+TimerCancel("AMP_AL_BusyTimeout");
+SysClear("DB_AMP_AL_PendingCorpse", 1);
+SysClear("DB_AMP_AL_ActivePlayer", 1);
+SysClear("DB_AMP_AL_PendingVFX", 3);
+SysClear("DB_AMP_AL_CorpseVFXPos", 4);
+SysClear("DB_AMP_AL_IteratingContainer", 1);
+DB_AMP_AL_IteratingContainer(0);
+SysClear("DB_AMP_AL_Busy", 1);
+DB_AMP_AL_Busy(0);
 
 // the settings switch drops the toggle passive, but the aura status that passive
 // applied is a plain status and survives; a 10m vacuum then keeps running with
@@ -30,7 +111,7 @@ THEN
 RemoveStatus(_C, "AMP_AL_MARKER", NULL_00000000-0000-0000-0000-000000000000);
 
 // carriers that left the active party keep the passive and the aura: the switch
-// only walks DB_Players, so they are swept here on load as well
+// only walks active players, so they are swept here on load as well
 IF
 LevelGameplayStarted(_, _)
 THEN
@@ -76,6 +157,77 @@ AND
 DB_AMP_Para_Template(_Tpl)
 THEN
 RemoveStatus(_Item, "AMP_AL_MARKER", NULL_00000000-0000-0000-0000-000000000000);
+
+// player camp chests (all variants A, B, C, D in co-op) must never be looted or vacuumed
+IF
+LevelGameplayStarted(_, _)
+AND
+DB_Camp_UserCampChest(_, (ITEM)_Chest)
+THEN
+DB_AMP_AL_ContainerDone(_Chest);
+
+IF
+DB_Camp_UserCampChest(_, (ITEM)_Chest)
+THEN
+DB_AMP_AL_ContainerDone(_Chest);
+
+IF
+TemplateEnteredTrigger((ITEMROOT)_Tpl, (ITEM)_Chest, _, _, _)
+AND
+DB_AMP_Plus_CampChest_Root(_Tpl)
+THEN
+DB_AMP_AL_ContainerDone(_Chest);
+
+IF
+StatusApplied((ITEM)_Item, "AMP_AL_MARKER", _, _)
+AND
+GetTemplate(_Item, (ITEMROOT)_Tpl)
+AND
+DB_AMP_Plus_CampChest_Root(_Tpl)
+THEN
+RemoveStatus(_Item, "AMP_AL_MARKER", NULL_00000000-0000-0000-0000-000000000000);
+DB_AMP_AL_ContainerDone(_Item);
+
+IF
+StatusApplied((ITEM)_Item, "AMP_AL_MARKER", _, _)
+AND
+DB_Camp_UserCampChest(_, _Item)
+THEN
+RemoveStatus(_Item, "AMP_AL_MARKER", NULL_00000000-0000-0000-0000-000000000000);
+DB_AMP_AL_ContainerDone(_Item);
+
+IF
+UserCampChestChanged(_, (ITEM)_Chest)
+AND
+_Chest != NULL_00000000-0000-0000-0000-000000000000
+THEN
+DB_AMP_AL_ContainerDone(_Chest);
+
+// the granted flag survives a removed passive, so the base grant rule never runs
+// again and the player is left without the button
+IF
+TimerFinished("AMP_Plus_AuraGuardSweep")
+AND
+NOT DB_AMP_AutoLoot_Disabled(1)
+AND
+DB_Players(_P)
+AND
+NOT HasPassive(_P, "AMP_AutoLoot_Toggle", 1)
+THEN
+AddPassive(_P, "AMP_AutoLoot_Toggle");
+
+// enabling through the settings box arms the aura at once instead of waiting for
+// the next level load
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_AL_Toggle_AskEnable", 0)
+AND
+NOT DB_AMP_AutoLoot_Disabled(1)
+AND
+DB_Players(_P)
+AND
+NOT HasActiveStatus(_P, "AMP_AL_AURA", 1)
+THEN
+ApplyStatus(_P, "AMP_AL_AURA", -1.0, 1);
 
 EXITSECTION
 ENDEXITSECTION

@@ -1,0 +1,15 @@
+new entry "AMP_SHARD_CHAR_YOKE"
+type "StatusData"
+using "AMP_SHARD_CHAR_YOKE"
+data "DescriptionParams" "Distance(10);1d4"
+data "AuraRadius" "10"
+
+new entry "AMP_SHARD_CLOAK_YOKE"
+type "StatusData"
+using "AMP_SHARD_CLOAK_YOKE"
+data "DescriptionParams" "Distance(10);1d4"
+
+new entry "AMP_Arcanizer_Shard_Cloak_15_Passive"
+type "PassiveData"
+using "AMP_Arcanizer_Shard_Cloak_15_Passive"
+data "DescriptionParams" "Distance(10);1d4"

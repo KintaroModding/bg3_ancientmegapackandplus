@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<save>
+	<version major="4" minor="0" revision="6" build="49" lslib_meta="v1,bswap_guids" />
+	<region id="Templates">
+		<node id="Templates">
+			<children>
+				<node id="GameObjects">
+					<attribute id="MapKey" type="FixedString" value="c2b7eba5-551a-42be-994c-a55e8342283b" />
+					<attribute id="DisplayName" type="TranslatedString" handle="ha5e08454g6a05g4448g93c6g1fd4d0e65563" version="1" />
+					<attribute id="Description" type="TranslatedString" handle="h00def834gc719g4fa7gbe90g90cb4030d3f8" version="1" />
+					<attribute id="Icon" type="FixedString" value="arc_Javelin" />
+					<attribute id="Name" type="LSString" value="WPN_Javelin_l" />
+					<attribute id="Stats" type="FixedString" value="WPN_Javelin_l" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="owner" type="FixedString" value="" />
+					<attribute id="ParentTemplateId" type="FixedString" value="b908f109-b379-4a49-8f41-5b7f154d9b76" />
+					<children>
+						<node id="GameMaster" />
+						<node id="StatusList">
+							<children>
+								<node id="Status">
+									<attribute id="Object" type="FixedString" value="WPN_JAVELIN_VFX" />
+								</node>
+								<node id="Status">
+									<attribute id="Object" type="FixedString" value="JAVELIN_POISON_L" />
+								</node>
+							</children>
+						</node>
+					</children>
+				</node>
+			</children>
+		</node>
+	</region>
+</save>

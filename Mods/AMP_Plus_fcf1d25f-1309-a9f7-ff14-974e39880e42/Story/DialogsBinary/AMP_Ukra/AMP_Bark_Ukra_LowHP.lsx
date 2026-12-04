@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <save>
-	<version major="4" minor="6" revision="0" build="1" lslib_meta="v1,bswap_guids,lsf_keys_adjacency" />
+	<version major="4" minor="6" revision="0" build="1" lslib_meta="v1,bswap_guids" />
 	<region id="dialog">
 		<node id="dialog">
 			<attribute id="automated" type="bool" value="True" />
@@ -10,7 +10,7 @@
 			<children>
 				<node id="DefaultAddressedSpeakers">
 					<children>
-						<node id="Object" key="MapKey">
+						<node id="Object">
 							<attribute id="MapKey" type="int32" value="0" />
 							<attribute id="MapValue" type="int32" value="-1" />
 						</node>
@@ -18,7 +18,7 @@
 				</node>
 				<node id="speakerlist">
 					<children>
-						<node id="speaker" key="index">
+						<node id="speaker">
 							<attribute id="index" type="FixedString" value="0" />
 							<attribute id="list" type="LSString" value="b833acb2-8eb8-4080-82e5-51cf814da3c0" />
 							<attribute id="SpeakerMappingId" type="guid" value="a7392398-bd22-429a-b39b-4c7e95b98c79" />
@@ -27,7 +27,7 @@
 				</node>
 				<node id="nodes">
 					<children>
-						<node id="node" key="UUID">
+						<node id="node">
 							<attribute id="constructor" type="FixedString" value="TagGreeting" />
 							<attribute id="UUID" type="FixedString" value="741099e4-0f53-45cf-a4ed-666e1cea395e" />
 							<attribute id="endnode" type="bool" value="True" />
@@ -40,7 +40,7 @@
 								<node id="children" />
 								<node id="GameData">
 									<children>
-										<node id="AiPersonalities" key="AiPersonality" />
+										<node id="AiPersonalities" />
 										<node id="MusicInstrumentSounds" />
 										<node id="OriginSound" />
 									</children>
@@ -49,10 +49,10 @@
 								<node id="setflags" />
 								<node id="checkflags">
 									<children>
-										<node id="flaggroup" key="type">
+										<node id="flaggroup">
 											<attribute id="type" type="FixedString" value="Tag" />
 											<children>
-												<node id="flag" key="UUID">
+												<node id="flag">
 													<attribute id="UUID" type="FixedString" value="b833acb2-8eb8-4080-82e5-51cf814da3c0" />
 													<attribute id="value" type="bool" value="True" />
 													<attribute id="paramval" type="int32" value="0" />
@@ -69,17 +69,17 @@
 												<node id="TagTexts">
 													<children>
 														<node id="TagText">
-															<attribute id="TagText" type="TranslatedFSString" handle="hf6ce6302ga56cg46edga5acg8ef9cf0433ff" version="1" />
+															<attribute id="TagText" type="TranslatedFSString" value="" handle="hf6ce6302ga56cg46edga5acg8ef9cf0433ff" arguments="0" />
 															<attribute id="LineId" type="guid" value="cbdf88a8-91ef-4e45-a500-672e1ad9abe1" />
 															<attribute id="stub" type="bool" value="True" />
 														</node>
 														<node id="TagText">
-															<attribute id="TagText" type="TranslatedFSString" handle="h196d7f20g46a9g458bg83e6g2d58c07df326" version="1" />
+															<attribute id="TagText" type="TranslatedFSString" value="" handle="h196d7f20g46a9g458bg83e6g2d58c07df326" arguments="0" />
 															<attribute id="LineId" type="guid" value="d21814e1-0c9e-4c49-9189-399a1909f989" />
 															<attribute id="stub" type="bool" value="True" />
 														</node>
 														<node id="TagText">
-															<attribute id="TagText" type="TranslatedFSString" handle="h1dead036gd373g45a7g96c2g5fe58c9f8866" version="1" />
+															<attribute id="TagText" type="TranslatedFSString" value="" handle="h1dead036gd373g45a7g96c2g5fe58c9f8866" arguments="0" />
 															<attribute id="LineId" type="guid" value="7bbc03a5-77eb-4055-9019-c1b10fa66573" />
 															<attribute id="stub" type="bool" value="True" />
 														</node>

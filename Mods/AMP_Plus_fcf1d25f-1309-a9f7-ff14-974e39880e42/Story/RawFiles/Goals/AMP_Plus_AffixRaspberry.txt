@@ -1,0 +1,93 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+IF
+LevelGameplayStarted(_, _)
+AND
+NOT DB_AMP_Plus_RaspberryDefVer(1)
+THEN
+PROC_AMP_Plus_RaspberryDefReseed();
+
+IF
+SavegameLoaded()
+AND
+NOT DB_AMP_Plus_RaspberryDefVer(1)
+THEN
+PROC_AMP_Plus_RaspberryDefReseed();
+
+// index sits past the contiguous run, so the setup wizard never reaches it and the button still works
+
+PROC
+PROC_AMP_Plus_RaspberryDefReseed()
+AND
+DB_AMP_Plus_AffixDef((INTEGER)_Idx, "RASPBERRYCOST", (STRING)_Ask, (INTEGER)_C, (INTEGER)_N, (INTEGER)_H)
+THEN
+NOT DB_AMP_Plus_AffixDef(_Idx, "RASPBERRYCOST", _Ask, _C, _N, _H);
+
+PROC
+PROC_AMP_Plus_RaspberryDefReseed()
+THEN
+DB_AMP_Plus_RaspberryDefVer(1);
+DB_AMP_Plus_AffixDef(101, "RASPBERRYCOST", "AMP_Plus_Affix_Raspberry_Ask", 0, 0, 1);
+
+PROC
+PROC_AMP_Plus_RaspberryDefReseed()
+AND
+DB_AMP_GameMode((STRING)_Mode)
+THEN
+PROC_AMP_Plus_Affix_ApplyDefaults(_Mode);
+
+IF
+LevelGameplayStarted(_, _)
+AND
+NOT DB_AMP_Plus_AffixBtn("Shout_AMP_Plus_Affix_Raspberry", _)
+THEN
+DB_AMP_Plus_AffixBtn("Shout_AMP_Plus_Affix_Raspberry", "RASPBERRYCOST");
+
+IF
+SavegameLoaded()
+AND
+NOT DB_AMP_Plus_AffixBtn("Shout_AMP_Plus_Affix_Raspberry", _)
+THEN
+DB_AMP_Plus_AffixBtn("Shout_AMP_Plus_Affix_Raspberry", "RASPBERRYCOST");
+
+// the berry is eaten without a spell, so the eater is caught by its food status and
+// the raspberry itself by leaving the eater's inventory; the mark covers either order of the two events
+
+IF
+StatusApplied((CHARACTER)_Eater, "FOOD_FRUIT_GOODBERRY", _, _)
+AND
+DB_Players(_Eater)
+THEN
+DB_AMP_Plus_RaspberryAte(_Eater);
+ObjectTimerLaunch(_Eater, "AMP_Plus_RaspberryAte", 500, 0);
+
+IF
+ObjectTimerFinished((GUIDSTRING)_Eater, "AMP_Plus_RaspberryAte")
+AND
+DB_AMP_Plus_RaspberryAte((CHARACTER)_Eater)
+THEN
+NOT DB_AMP_Plus_RaspberryAte(_Eater);
+
+IF
+TemplateRemovedFrom((ITEMROOT)b0943b65-5766-414a-903d-28de8790370a, _, (CHARACTER)_Eater)
+AND
+DB_AMP_Plus_RaspberryAte(_Eater)
+AND
+IsInCombat(_Eater, 1)
+AND
+QRY_AMP_Plus_Affix_On("RASPBERRYCOST")
+AND
+GetActionResourceValuePersonal(_Eater, "BonusActionPoint", 0, _BA)
+AND
+_BA >= 1.0
+THEN
+NOT DB_AMP_Plus_RaspberryAte(_Eater);
+ApplyStatus(_Eater, "AMP_Plus_Raspberry_BA_COST", 0.0, 1, _Eater);
+
+EXITSECTION
+
+ENDEXITSECTION

@@ -1,0 +1,11 @@
+new entry "MAG_ZOC_Force_Helmet"
+type "Armor"
+using "MAG_ZOC_Force_Helmet"
+data "Boosts" "RollBonus(SavingThrow, 1, Constitution);UnlockSpell(MAG_ZOC_Force_Helmet_TighteningOrbit)"
+
+new entry "MAG_ZOC_Force_Helmet_TighteningOrbit"
+type "SpellData"
+using "Shout_MAG_PullingShout"
+data "Cooldown" "OncePerCombat"
+data "UseCosts" "BonusActionPoint:1"
+data "Description" "ha3f2c6efg3717g4fcbg816cg73c18843c235;7"

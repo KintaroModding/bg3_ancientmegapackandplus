@@ -1,7 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <save>
 	<version major="4" minor="0" revision="9" build="0" lslib_meta="v1,bswap_guids" />
-	<region id="DialogBank"><node id="DialogBank"><children>
+	<region id="DialogBank">
+		<node id="DialogBank">
+			<children>
 				<node id="Resource">
 					<attribute id="AllowDeadSpeakers" type="bool" value="False" />
 					<attribute id="BlockFTB" type="bool" value="True" />
@@ -16,7 +18,11 @@
 					<attribute id="isPrivateDialog" type="bool" value="False" />
 					<attribute id="isSubbedDialog" type="bool" value="False" />
 					<attribute id="isWorld" type="bool" value="False" />
-					<children><node id="SpeakerSlotsWithLines"><attribute id="HasLines" type="bool" value="True" /></node></children>
+					<children>
+						<node id="SpeakerSlotsWithLines">
+							<attribute id="HasLines" type="bool" value="True" />
+						</node>
+					</children>
 				</node>
 				<node id="Resource">
 					<attribute id="AllowDeadSpeakers" type="bool" value="False" />
@@ -32,7 +38,11 @@
 					<attribute id="isPrivateDialog" type="bool" value="False" />
 					<attribute id="isSubbedDialog" type="bool" value="False" />
 					<attribute id="isWorld" type="bool" value="False" />
-					<children><node id="SpeakerSlotsWithLines"><attribute id="HasLines" type="bool" value="True" /></node></children>
+					<children>
+						<node id="SpeakerSlotsWithLines">
+							<attribute id="HasLines" type="bool" value="True" />
+						</node>
+					</children>
 				</node>
 				<node id="Resource">
 					<attribute id="AllowDeadSpeakers" type="bool" value="False" />
@@ -48,7 +58,11 @@
 					<attribute id="isPrivateDialog" type="bool" value="False" />
 					<attribute id="isSubbedDialog" type="bool" value="False" />
 					<attribute id="isWorld" type="bool" value="False" />
-					<children><node id="SpeakerSlotsWithLines"><attribute id="HasLines" type="bool" value="True" /></node></children>
+					<children>
+						<node id="SpeakerSlotsWithLines">
+							<attribute id="HasLines" type="bool" value="True" />
+						</node>
+					</children>
 				</node>
 				<node id="Resource">
 					<attribute id="AllowDeadSpeakers" type="bool" value="True" />
@@ -64,7 +78,13 @@
 					<attribute id="isPrivateDialog" type="bool" value="False" />
 					<attribute id="isSubbedDialog" type="bool" value="False" />
 					<attribute id="isWorld" type="bool" value="False" />
-					<children><node id="SpeakerSlotsWithLines"><attribute id="HasLines" type="bool" value="True" /></node></children>
+					<children>
+						<node id="SpeakerSlotsWithLines">
+							<attribute id="HasLines" type="bool" value="True" />
+						</node>
+					</children>
 				</node>
-			</children></node></region>
+			</children>
+		</node>
+	</region>
 </save>

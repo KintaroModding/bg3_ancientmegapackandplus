@@ -1,0 +1,316 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+// the toll is taken once per finished long rest, a cancelled rest never reaches this point
+
+IF
+LongRestFinished()
+AND
+DB_AMP_Plus_Asc_State(5)
+AND
+DB_AMP_Plus_Asc_Price(1)
+THEN
+DB_AMP_Plus_Asc_P1_Wiping(1);
+DB_AMP_Plus_Asc_P1_Again(1);
+
+// the pass walks the party inventory: the camp chest, the worn slots and every bag inside them. The pending count keeps the pass open until the last holder reports
+
+IF
+DB_AMP_Plus_Asc_P1_Run(1)
+AND
+DB_Players((CHARACTER)_Player)
+AND
+NOT DB_AMP_Plus_Asc_P1_Party(_Player)
+AND
+DB_AMP_Plus_Asc_P1_Pending((INTEGER)_P)
+AND
+IntegerSum(_P, 1, (INTEGER)_P1)
+THEN
+DB_AMP_Plus_Asc_P1_Party(_Player);
+NOT DB_AMP_Plus_Asc_P1_Pending(_P);
+DB_AMP_Plus_Asc_P1_Pending(_P1);
+IterateInventory(_Player, "AMP_Plus_Asc_P1_Item", "AMP_Plus_Asc_P1_Done");
+
+IF
+DB_AMP_Plus_Asc_P1_Run(1)
+AND
+DB_Camp_UserCampChest(_, (ITEM)_Chest)
+AND
+NOT DB_AMP_Plus_Asc_P1_Chest(_Chest)
+AND
+DB_AMP_Plus_Asc_P1_Pending((INTEGER)_P)
+AND
+IntegerSum(_P, 1, (INTEGER)_P1)
+THEN
+DB_AMP_Plus_Asc_P1_Chest(_Chest);
+NOT DB_AMP_Plus_Asc_P1_Pending(_P);
+DB_AMP_Plus_Asc_P1_Pending(_P1);
+IterateInventory(_Chest, "AMP_Plus_Asc_P1_Item", "AMP_Plus_Asc_P1_Done");
+
+// worn gear sits outside the inventory pass, so the slots are swept on their own
+
+IF
+DB_AMP_Plus_Asc_P1_Run(1)
+AND
+DB_AMP_Plus_Asc_P1_Party((CHARACTER)_Player)
+AND
+DB_AMP_Plus_GS_Slot((STRING)_Slot)
+AND
+GetEquippedItem(_Player, _Slot, (ITEM)_Item)
+THEN
+PROC_AMP_Plus_Asc_P1_Cand(_Item);
+
+IF
+EntityEvent((ITEM)_Item, "AMP_Plus_Asc_P1_Item")
+AND
+DB_AMP_Plus_Asc_P1_Run(1)
+THEN
+PROC_AMP_Plus_Asc_P1_Cand(_Item);
+
+// each holder reports its own end, the last one closes the pass
+
+IF
+EntityEvent(_, "AMP_Plus_Asc_P1_Done")
+AND
+DB_AMP_Plus_Asc_P1_Run(1)
+AND
+DB_AMP_Plus_Asc_P1_Pending((INTEGER)_P)
+AND
+_P > 0
+AND
+IntegerSubtract(_P, 1, (INTEGER)_P1)
+THEN
+NOT DB_AMP_Plus_Asc_P1_Pending(_P);
+DB_AMP_Plus_Asc_P1_Pending(_P1);
+
+IF
+DB_AMP_Plus_Asc_P1_Pending(0)
+AND
+DB_AMP_Plus_Asc_P1_Run(1)
+THEN
+NOT DB_AMP_Plus_Asc_P1_Pending(0);
+NOT DB_AMP_Plus_Asc_P1_Run(1);
+PROC_AMP_Plus_Asc_P1_Take();
+DB_AMP_Plus_Asc_P1_Wiping(1);
+
+// the root unit is released one tick after the start, when every holder has registered; a pass still in flight waits another tick
+
+IF
+TimerFinished("AMP_Plus_Asc_P1_Close")
+AND
+DB_AMP_Plus_Asc_P1_Run(1)
+AND
+DB_AMP_Plus_Asc_P1_Pending(1)
+THEN
+NOT DB_AMP_Plus_Asc_P1_Pending(1);
+DB_AMP_Plus_Asc_P1_Pending(0);
+
+IF
+TimerFinished("AMP_Plus_Asc_P1_Close")
+AND
+DB_AMP_Plus_Asc_P1_Run(1)
+AND
+DB_AMP_Plus_Asc_P1_Pending((INTEGER)_P)
+AND
+_P > 1
+THEN
+TimerLaunch("AMP_Plus_Asc_P1_Close", 1000);
+
+// a bag holds an inventory of its own and is walked as a holder
+
+PROC
+PROC_AMP_Plus_Asc_P1_Cand((ITEM)_Item)
+AND
+NOT DB_AMP_Plus_Asc_P1_Seen(_Item)
+THEN
+DB_AMP_Plus_Asc_P1_Seen(_Item);
+PROC_AMP_Plus_Asc_P1_Fold(_Item);
+
+PROC
+PROC_AMP_Plus_Asc_P1_Fold((ITEM)_Item)
+AND
+IsContainer(_Item, 1)
+AND
+NOT DB_AMP_Plus_Asc_P1_Bag(_Item)
+AND
+DB_AMP_Plus_Asc_P1_Pending((INTEGER)_P)
+AND
+IntegerSum(_P, 1, (INTEGER)_P1)
+THEN
+DB_AMP_Plus_Asc_P1_Bag(_Item);
+NOT DB_AMP_Plus_Asc_P1_Pending(_P);
+DB_AMP_Plus_Asc_P1_Pending(_P1);
+IterateInventory(_Item, "AMP_Plus_Asc_P1_Item", "AMP_Plus_Asc_P1_Done");
+
+// one pass, one pick: each candidate draws against the running count, a zero replaces the current pick
+
+PROC
+PROC_AMP_Plus_Asc_P1_Fold((ITEM)_Item)
+AND
+QRY_AMP_IsValidMagicalItem(_Item)
+AND
+NOT DB_AMP_AL_ProtectedItem(_Item)
+AND
+NOT IsStoryItem(_Item, 1)
+AND
+DB_AMP_Plus_Asc_P1_N((INTEGER)_N)
+AND
+IntegerSum(_N, 1, (INTEGER)_N1)
+AND
+Random(_N1, (INTEGER)_R)
+THEN
+NOT DB_AMP_Plus_Asc_P1_N(_N);
+DB_AMP_Plus_Asc_P1_N(_N1);
+PROC_AMP_Plus_Asc_P1_Keep(_Item, _R);
+
+PROC
+PROC_AMP_Plus_Asc_P1_Keep((ITEM)_Item, 0)
+THEN
+PROC_AMP_Plus_Asc_P1_DropPick();
+DB_AMP_Plus_Asc_P1_Cur(_Item);
+
+PROC
+PROC_AMP_Plus_Asc_P1_DropPick()
+AND
+DB_AMP_Plus_Asc_P1_Cur((ITEM)_Old)
+THEN
+NOT DB_AMP_Plus_Asc_P1_Cur(_Old);
+PROC_AMP_Plus_Asc_P1_DropPick();
+
+// worn pieces come off first, so the slot is clean when the item goes
+PROC
+PROC_AMP_Plus_Asc_P1_Take()
+AND
+DB_AMP_Plus_Asc_P1_Cur((ITEM)_Item)
+AND
+DB_AMP_Plus_Asc_P1_Party((CHARACTER)_Owner)
+AND
+IsEquipped(_Item, 1)
+THEN
+Unequip(_Owner, _Item);
+
+// the pick goes and the host is told its name; an empty pass stays silent
+
+PROC
+PROC_AMP_Plus_Asc_P1_Take()
+AND
+DB_AMP_Plus_Asc_P1_Cur((ITEM)_Item)
+AND
+GetHostCharacter((CHARACTER)_Host)
+THEN
+PROC_AMP_Plus_Asc_P1_Tell(_Host, _Item);
+RequestDelete(_Item);
+
+PROC
+PROC_AMP_Plus_Asc_P1_Tell((CHARACTER)_Host, (ITEM)_Item)
+AND
+ResolveTranslatedString("AMP_Plus_Asc_P1_Msg", (STRING)_Lead)
+AND
+GetDisplayName(_Item, (STRING)_NameKey)
+AND
+ResolveTranslatedString(_NameKey, (STRING)_Name)
+AND
+Concatenate(_Lead, _Name, (STRING)_Text)
+THEN
+OpenMessageBox(_Host, _Text);
+
+PROC
+PROC_AMP_Plus_Asc_P1_Start()
+THEN
+DB_AMP_Plus_Asc_P1_Run(1);
+DB_AMP_Plus_Asc_P1_Pending(1);
+DB_AMP_Plus_Asc_P1_N(0);
+TimerLaunch("AMP_Plus_Asc_P1_Close", 1000);
+
+// the wipe clears what a pass leaves behind, the next pass starts once nothing is left
+
+IF
+DB_AMP_Plus_Asc_P1_Wiping(1)
+AND
+DB_AMP_Plus_Asc_P1_Pending((INTEGER)_P)
+THEN
+NOT DB_AMP_Plus_Asc_P1_Pending(_P);
+
+IF
+DB_AMP_Plus_Asc_P1_Wiping(1)
+AND
+DB_AMP_Plus_Asc_P1_Run(1)
+THEN
+NOT DB_AMP_Plus_Asc_P1_Run(1);
+
+IF
+DB_AMP_Plus_Asc_P1_Wiping(1)
+AND
+DB_AMP_Plus_Asc_P1_N((INTEGER)_N)
+THEN
+NOT DB_AMP_Plus_Asc_P1_N(_N);
+
+IF
+DB_AMP_Plus_Asc_P1_Wiping(1)
+AND
+DB_AMP_Plus_Asc_P1_Seen((ITEM)_I)
+THEN
+NOT DB_AMP_Plus_Asc_P1_Seen(_I);
+
+IF
+DB_AMP_Plus_Asc_P1_Wiping(1)
+AND
+DB_AMP_Plus_Asc_P1_Cur((ITEM)_I)
+THEN
+NOT DB_AMP_Plus_Asc_P1_Cur(_I);
+
+IF
+DB_AMP_Plus_Asc_P1_Wiping(1)
+AND
+DB_AMP_Plus_Asc_P1_Party((CHARACTER)_I)
+THEN
+NOT DB_AMP_Plus_Asc_P1_Party(_I);
+
+IF
+DB_AMP_Plus_Asc_P1_Wiping(1)
+AND
+DB_AMP_Plus_Asc_P1_Chest((ITEM)_I)
+THEN
+NOT DB_AMP_Plus_Asc_P1_Chest(_I);
+
+IF
+DB_AMP_Plus_Asc_P1_Wiping(1)
+AND
+DB_AMP_Plus_Asc_P1_Bag((ITEM)_I)
+THEN
+NOT DB_AMP_Plus_Asc_P1_Bag(_I);
+
+IF
+DB_AMP_Plus_Asc_P1_Wiping(1)
+AND
+NOT DB_AMP_Plus_Asc_P1_Pending(_)
+AND
+NOT DB_AMP_Plus_Asc_P1_Run(_)
+AND
+NOT DB_AMP_Plus_Asc_P1_N(_)
+AND
+NOT DB_AMP_Plus_Asc_P1_Seen(_)
+AND
+NOT DB_AMP_Plus_Asc_P1_Cur(_)
+AND
+NOT DB_AMP_Plus_Asc_P1_Party(_)
+AND
+NOT DB_AMP_Plus_Asc_P1_Chest(_)
+AND
+NOT DB_AMP_Plus_Asc_P1_Bag(_)
+THEN
+NOT DB_AMP_Plus_Asc_P1_Wiping(1);
+
+IF
+DB_AMP_Plus_Asc_P1_Again(1)
+AND
+NOT DB_AMP_Plus_Asc_P1_Wiping(1)
+THEN
+NOT DB_AMP_Plus_Asc_P1_Again(1);
+PROC_AMP_Plus_Asc_P1_Start();
+
+EXITSECTION
+ENDEXITSECTION

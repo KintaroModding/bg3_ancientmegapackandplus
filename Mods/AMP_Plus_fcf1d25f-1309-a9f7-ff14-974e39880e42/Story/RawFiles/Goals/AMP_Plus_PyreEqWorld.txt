@@ -459,8 +459,87 @@ AND
 QRY_AMP_Plus_Affix_On("PYRE2")
 AND
 IsInCombat(_Char, 0)
+AND
+NOT QRY_AMP_Plus_PyreEq_Ordinary(_Char)
 THEN
 PROC_AMP_Plus_PyreEq_Show(_Char);
+
+PROC
+PROC_AMP_Plus_PyreEq_Stamp((CHARACTER)_Char)
+AND
+QRY_AMP_Plus_Affix_On("PYRE2")
+AND
+IsInCombat(_Char, 0)
+AND
+QRY_AMP_Plus_PyreEq_Ordinary(_Char)
+THEN
+PROC_AMP_Plus_PyreEq_ShowOrdinary(_Char);
+
+// hard mode starts a fight without a boss on the party level band, not the mode base: the line shows the figure that fight will use
+QRY
+QRY_AMP_Plus_PyreEq_Ordinary((CHARACTER)_Char)
+AND
+DB_AMP_GameMode("HARD")
+AND
+NOT QRY_AMP_Plus_Pyre2_EnemyBoss(_Char)
+THEN
+DB_NOOP(1);
+
+PROC
+PROC_AMP_Plus_PyreEq_ShowOrdinary((CHARACTER)_Char)
+AND
+DB_AMP_AvgPartyLevel((INTEGER)_Lvl)
+AND
+DB_AMP_Plus_Pyre_LevelBase((INTEGER)_Min, (INTEGER)_Max, (INTEGER)_LevelBase)
+AND
+_Lvl >= _Min
+AND
+_Lvl <= _Max
+THEN
+PROC_AMP_Plus_PyreEq_ShowGear(_Char, _LevelBase);
+
+PROC
+PROC_AMP_Plus_PyreEq_ShowOrdinary((CHARACTER)_Char)
+AND
+NOT DB_AMP_AvgPartyLevel(_)
+AND
+DB_AMP_Plus_Pyre_LevelBase(6, 11, (INTEGER)_LevelBase)
+THEN
+PROC_AMP_Plus_PyreEq_ShowGear(_Char, _LevelBase);
+
+PROC
+PROC_AMP_Plus_PyreEq_ShowGear((CHARACTER)_Char, (INTEGER)_Base)
+AND
+DB_AMP_Plus_PyreEq_Gear((INTEGER)_Gear)
+AND
+IntegerSum(_Base, _Gear, (INTEGER)_Raw)
+THEN
+PROC_AMP_Plus_PyreEq_ShowCapped(_Char, _Raw);
+
+PROC
+PROC_AMP_Plus_PyreEq_ShowGear((CHARACTER)_Char, (INTEGER)_Base)
+AND
+NOT DB_AMP_Plus_PyreEq_Gear(_)
+THEN
+PROC_AMP_Plus_PyreEq_ShowCapped(_Char, _Base);
+
+PROC
+PROC_AMP_Plus_PyreEq_ShowCapped((CHARACTER)_Char, (INTEGER)_Raw)
+AND
+DB_AMP_Plus_Pyre2_Cfg("MAXSTAGE", (INTEGER)_Cap)
+AND
+_Raw > _Cap
+THEN
+PROC_AMP_Plus_Pyre2_PutEq(_Char, _Cap);
+
+PROC
+PROC_AMP_Plus_PyreEq_ShowCapped((CHARACTER)_Char, (INTEGER)_Raw)
+AND
+DB_AMP_Plus_Pyre2_Cfg("MAXSTAGE", (INTEGER)_Cap)
+AND
+_Raw <= _Cap
+THEN
+PROC_AMP_Plus_Pyre2_PutEq(_Char, _Raw);
 
 PROC
 PROC_AMP_Plus_PyreEq_Show((CHARACTER)_Char)

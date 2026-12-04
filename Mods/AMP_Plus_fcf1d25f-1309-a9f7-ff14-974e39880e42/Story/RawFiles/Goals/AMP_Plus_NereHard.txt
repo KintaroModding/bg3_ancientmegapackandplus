@@ -25,6 +25,8 @@ AND
 NOT DB_Dead(S_UND_TheDrowNere_06bf05c5-216b-4eaf-91f5-8f1dd3d57f30)
 AND
 NOT DB_PermaDefeated(S_UND_TheDrowNere_06bf05c5-216b-4eaf-91f5-8f1dd3d57f30)
+AND
+NOT HasActiveStatus(S_UND_TheDrowNere_06bf05c5-216b-4eaf-91f5-8f1dd3d57f30, "CREATURE_SPORE_SERVANT", 1)
 THEN
 ApplyStatus(S_UND_TheDrowNere_06bf05c5-216b-4eaf-91f5-8f1dd3d57f30, "AMP_PLUS_NERE_HARD", -1.0, 1, S_UND_TheDrowNere_06bf05c5-216b-4eaf-91f5-8f1dd3d57f30);
 
@@ -42,6 +44,8 @@ PROC
 PROC_AMP_Plus_NereHard_Sync()
 AND
 NOT DB_AMP_Difficulty_Mode("IMPOSSIBLE")
+AND
+HasActiveStatus(S_UND_TheDrowNere_06bf05c5-216b-4eaf-91f5-8f1dd3d57f30, "AMP_PLUS_NERE_HARD", 1)
 THEN
 RemoveStatus(S_UND_TheDrowNere_06bf05c5-216b-4eaf-91f5-8f1dd3d57f30, "AMP_PLUS_NERE_HARD", NULL_00000000-0000-0000-0000-000000000000);
 
@@ -51,6 +55,8 @@ AND
 NOT DB_AMP_Difficulty_Mode("IMPOSSIBLE")
 AND
 DB_AMP_Plus_NereHard_ParkedMirror(1)
+AND
+NOT HasActiveStatus(S_UND_TheDrowNere_06bf05c5-216b-4eaf-91f5-8f1dd3d57f30, "CREATURE_SPORE_SERVANT", 1)
 THEN
 NOT DB_AMP_Plus_NereHard_ParkedMirror(1);
 AddPassive(S_UND_TheDrowNere_06bf05c5-216b-4eaf-91f5-8f1dd3d57f30, "LegendaryAction_UND_Nere_PsychicMirror");

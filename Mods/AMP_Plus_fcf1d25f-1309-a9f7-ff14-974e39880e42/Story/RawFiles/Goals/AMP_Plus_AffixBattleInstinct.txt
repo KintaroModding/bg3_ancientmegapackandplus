@@ -33,7 +33,7 @@ AND
 DB_AMP_Difficulty_Mode("STANDARD")
 THEN
 RemoveStatus(_C, "AMP_BATTLE_INSTINCT", NULL_00000000-0000-0000-0000-000000000000);
-ApplyStatus(_C, "AMP_Plus_BI_STANDARD", 6.0, 1, _C);
+ApplyStatus(_C, "AMP_Plus_BI_STANDARD", 12.0, 1, _C);
 
 IF
 StatusApplied((CHARACTER)_C, "AMP_BATTLE_INSTINCT", _, _)
@@ -41,7 +41,7 @@ AND
 DB_AMP_Difficulty_Mode("CASUAL")
 THEN
 RemoveStatus(_C, "AMP_BATTLE_INSTINCT", NULL_00000000-0000-0000-0000-000000000000);
-ApplyStatus(_C, "AMP_Plus_BI_CASUAL", 6.0, 1, _C);
+ApplyStatus(_C, "AMP_Plus_BI_CASUAL", 12.0, 1, _C);
 
 IF
 StatusApplied((CHARACTER)_C, "AMP_BATTLE_INSTINCT", _, _)
@@ -97,7 +97,7 @@ THEN
 NOT DB_AMP_Plus_BIHeld(_C);
 DB_AMP_Plus_BISpent(_C);
 
-// AMP_Plus_MirrorFirstTurn.txt closes an arrival's first turn at once, so it is not counted
+// AMP_Plus_MirrorFirstTurn.txt closes an arrival's first turn at once, before this sweep can count it
 
 IF
 TurnEnded((CHARACTER)_C)
@@ -106,7 +106,7 @@ DB_AMP_Plus_MirrorPassed(_C, _)
 AND
 DB_AMP_Plus_BIHeld(_C)
 THEN
-ApplyStatus(_C, "AMP_BATTLE_INSTINCT", 6.0, 1, NULL_00000000-0000-0000-0000-000000000000);
+ApplyStatus(_C, "AMP_BATTLE_INSTINCT", 12.0, 1, NULL_00000000-0000-0000-0000-000000000000);
 
 IF
 StatusApplied((CHARACTER)_C, "AMP_BATTLE_INSTINCT", _, _)
@@ -144,7 +144,7 @@ THEN
 NOT DB_AMP_Plus_BIHeld(_C);
 
 // one-off sweep for fights that began before the spent mark existed
-// delay needed, a creature does not read as in combat on the load event itself
+// the delay is needed because a creature does not read as in combat on the load event itself
 
 IF
 SavegameLoaded()

@@ -1,0 +1,9 @@
+new entry "UNI_DarkJusticiarArmor_HalfPlate"
+type "Armor"
+using "UNI_DarkJusticiarArmor_HalfPlate"
+data "Boosts" "Advantage(SavingThrow, Constitution);UnlockSpell(UNI_DarkJusticiarArmor_HalfPlate_sharsAegis)"
+
+new entry "UNI_DarkJusticiarArmor_HalfPlate_sharsAegis"
+type "SpellData"
+using "Shout_MAG_DarkJusticiarArmor_ShieldOfFaith"
+data "Cooldown" "OncePerCombat"

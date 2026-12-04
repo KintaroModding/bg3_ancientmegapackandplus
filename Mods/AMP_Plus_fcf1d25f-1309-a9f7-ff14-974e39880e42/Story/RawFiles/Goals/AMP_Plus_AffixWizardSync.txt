@@ -1,0 +1,78 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+// Setup Wizard boxes and console prompts write the feature flags directly;
+// the affix registry only sees the ring prompts. Each answer is mirrored into
+// the registry so Reconcile re-asserts the same flag and RecheckDeviation records it.
+// The answer passes the same gate as a ring answer: under Pure Mind a blocked one
+// is undone on the base flag, the registry keeps its value.
+
+PROC
+PROC_AMP_Plus_Affix_SetByWizard((STRING)_Id, (INTEGER)_Val)
+AND
+QRY_AMP_Plus_Affix_ChangeAllowed(_Id, _Val)
+THEN
+DB_AMP_Plus_AffixTouched(_Id);
+PROC_AMP_Plus_Affix_Set(_Id, _Val);
+
+PROC
+PROC_AMP_Plus_Affix_SetByWizard((STRING)_Id, (INTEGER)_Val)
+AND
+NOT QRY_AMP_Plus_Affix_ChangeAllowed(_Id, _Val)
+AND
+DB_AMP_Plus_AffixState(_Id, (INTEGER)_Cur)
+AND
+GetHostCharacter((CHARACTER)_Host)
+THEN
+PROC_AMP_Plus_Affix_OnChanged(_Id, _Cur);
+OpenMessageBox(_Host, "AMP_Plus_PureMind_Frozen");
+
+// Avarice: yes on the enable prompt turns it on, no on the disable prompt turns it off
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_GenerousLoot_AskEnable", 1)
+THEN
+PROC_AMP_Plus_Affix_SetByWizard("AVARICE", 1);
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_GenerousLoot_AskDisable", 0)
+THEN
+PROC_AMP_Plus_Affix_SetByWizard("AVARICE", 0);
+
+// Battle Instinct and Item Move Cost: no flips the state, yes keeps it
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_BattleInstinct_AskDisable", 0)
+THEN
+PROC_AMP_Plus_Affix_SetByWizard("BATTLEINSTINCT", 0);
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_BattleInstinct_AskEnable", 0)
+THEN
+PROC_AMP_Plus_Affix_SetByWizard("BATTLEINSTINCT", 1);
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_ItemMoveCost_AskDisable", 0)
+THEN
+PROC_AMP_Plus_Affix_SetByWizard("ITEMMOVECOST", 0);
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_ItemMoveCost_AskEnable", 0)
+THEN
+PROC_AMP_Plus_Affix_SetByWizard("ITEMMOVECOST", 1);
+
+// Trials of Tav shop
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Settings018", 1)
+THEN
+PROC_AMP_Plus_Affix_SetByWizard("TOTSHOP", 1);
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Settings018", 0)
+THEN
+PROC_AMP_Plus_Affix_SetByWizard("TOTSHOP", 0);
+
+EXITSECTION
+
+ENDEXITSECTION

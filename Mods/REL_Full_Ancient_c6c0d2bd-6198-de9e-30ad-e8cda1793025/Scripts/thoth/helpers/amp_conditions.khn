@@ -1090,10 +1090,11 @@ end
 
 -- ========== NECROMANCY CANTRIP CHECK ==========
 
--- Check if spell is a single-target Necromancy cantrip (Reaper +1 target).
--- excludes Shout-type focuses: ModifyNumberOfTargets can't add a second self-target.
+-- Check if spell is a Necromancy school cantrip
+-- Used for Reaper passive - universal +1 target for all necromancy cantrips
+-- Replaces hardcoded list (ChillTouch, BurstingSinew, TollTheDead) with universal condition
 function IsNecromancyCantrip()
-    return IsCantrip() & IsSpellOfSchool(SpellSchool.Necromancy) & ~SpellTypeIs(SpellType.Shout)
+    return IsCantrip() & IsSpellOfSchool(SpellSchool.Necromancy)
 end
 
 -- ========== SHIELD SAVING THROW FROM WEAPON ATTACK ==========

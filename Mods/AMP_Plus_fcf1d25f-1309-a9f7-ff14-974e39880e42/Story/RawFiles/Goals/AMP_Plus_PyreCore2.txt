@@ -7,8 +7,8 @@ KBSECTION
 // reforged Pyre: GROW, QUENCH and BROKEN phases in one table, numbers in AMP_Plus_PyreTuning.txt
 // integer arithmetic only, Osiris has no operators and a negative comes from IntegerSubtract
 
-// level band is global, not per fight: a party does not level mid-fight
-// unknown level reads as the middle band, never the first
+// one level band serves the whole fight: a party does not level mid-fight
+// unknown level reads as the middle band; a known level alone reaches the first band
 
 PROC
 PROC_AMP_Plus_Pyre2_SetBand()
@@ -73,7 +73,8 @@ QRY_AMP_Plus_Pyre_Hostile(_Char)
 THEN
 DB_NOOP(1);
 
-// every enemy boss registers, not only the arming one: turn hook, return check and brood passage need whoever still stands
+// every enemy boss registers: turn hook, return check and brood passage need whoever still stands
+// an ordinary fight a boss walks into is a boss fight from that moment, not from the next tick
 
 IF
 EnteredCombat((CHARACTER)_Char, (GUIDSTRING)_CombatID)
@@ -86,6 +87,9 @@ NOT DB_AMP_Plus_Pyre2_Boss(_Char, _CombatID)
 THEN
 DB_AMP_Plus_Pyre2_Boss(_Char, _CombatID);
 DB_AMP_Plus_Pyre2_Anchor(_Char, _CombatID);
+PROC_AMP_Plus_Pyre2_Classify(_CombatID);
+
+// a body carrying memory is armed by the restore alone: arming here first would drop its step
 
 IF
 EnteredCombat((CHARACTER)_Char, (GUIDSTRING)_CombatID)
@@ -93,6 +97,8 @@ AND
 QRY_AMP_Plus_Affix_On("PYRE2")
 AND
 QRY_AMP_Plus_Pyre2_EnemyBoss(_Char)
+AND
+NOT DB_AMP_Plus_Pyre2_Mem(_Char, _)
 AND
 NOT DB_AMP_Plus_Pyre2_Armed(_CombatID)
 THEN
@@ -127,11 +133,49 @@ IsPlayer(_Char, 0)
 AND
 QRY_AMP_Plus_Pyre_Hostile(_Char)
 AND
+NOT DB_AMP_Plus_Pyre2_Mem(_Char, _)
+AND
+NOT DB_AMP_Plus_Pyre2_Armed(_CombatID)
+THEN
+PROC_AMP_Plus_Pyre2_ArmFight(_CombatID);
+
+// Hard mode: every hostile fight carries the Pyre, and any enemy anchors it,
+// the boss table stays reserved for real bosses, the round start ticks a fight without one
+
+IF
+EnteredCombat((CHARACTER)_Char, (GUIDSTRING)_CombatID)
+AND
+QRY_AMP_Plus_Affix_On("PYRE2")
+AND
+DB_AMP_GameMode("HARD")
+AND
+IsPlayer(_Char, 0)
+AND
+QRY_AMP_Plus_Pyre_Hostile(_Char)
+AND
+NOT DB_AMP_Plus_Pyre2_Anchor(_Char, _CombatID)
+THEN
+DB_AMP_Plus_Pyre2_Anchor(_Char, _CombatID);
+
+IF
+EnteredCombat((CHARACTER)_Char, (GUIDSTRING)_CombatID)
+AND
+QRY_AMP_Plus_Affix_On("PYRE2")
+AND
+DB_AMP_GameMode("HARD")
+AND
+IsPlayer(_Char, 0)
+AND
+QRY_AMP_Plus_Pyre_Hostile(_Char)
+AND
+NOT DB_AMP_Plus_Pyre2_Mem(_Char, _)
+AND
 NOT DB_AMP_Plus_Pyre2_Armed(_CombatID)
 THEN
 PROC_AMP_Plus_Pyre2_ArmFight(_CombatID);
 
 // a fight can be armed mid-round, and the boss turn reads the round to stay at one tick
+// the fight is classed at once: an ordinary fight shows its own equilibrium from the first moment, not after the first tick
 
 PROC
 PROC_AMP_Plus_Pyre2_ArmFight((GUIDSTRING)_CombatID)
@@ -146,6 +190,7 @@ PROC_AMP_Plus_Pyre2_SetPhase(_CombatID, "RAMP");
 PROC_AMP_Plus_Pyre2_SeedCap(_CombatID);
 PROC_AMP_Plus_Pyre2_Rebase(_CombatID);
 PROC_AMP_Plus_PyreTools_Arm(_CombatID);
+PROC_AMP_Plus_Pyre2_Classify(_CombatID);
 
 PROC
 PROC_AMP_Plus_Pyre2_SeedCap((GUIDSTRING)_CombatID)
@@ -172,7 +217,7 @@ DB_AMP_Plus_Pyre_Cap(_CombatID, _V);
 // recomputed each round: gear score is stored on CombatStarted, this core arms on EnteredCombat, and order across two events is not reliable
 // bodies the mod adds, brood and punitive spawns, are not counted or a harder fight starts the fire lower
 
-// crowd is a high-water mark. EnteredCombat arrives one body at a time, so arming sees a single boss
+// crowd is a high-water mark: EnteredCombat arrives one body at a time and arming sees a single boss
 // reinforcements raise it, deaths never lower it
 
 PROC
@@ -241,6 +286,8 @@ PROC_AMP_Plus_Pyre2_PromoteCrowd(_CombatID);
 PROC
 PROC_AMP_Plus_Pyre2_Rebase((GUIDSTRING)_CombatID)
 AND
+NOT DB_AMP_Plus_Pyre2_Regular(_CombatID)
+AND
 DB_AMP_GameMode((STRING)_Mode)
 AND
 DB_AMP_Plus_Pyre_ModeBase(_Mode, (INTEGER)_ModeBase)
@@ -254,6 +301,8 @@ PROC_AMP_Plus_Pyre2_ClampBase(_CombatID, _Raw);
 PROC
 PROC_AMP_Plus_Pyre2_Rebase((GUIDSTRING)_CombatID)
 AND
+NOT DB_AMP_Plus_Pyre2_Regular(_CombatID)
+AND
 DB_AMP_GameMode((STRING)_Mode)
 AND
 DB_AMP_Plus_Pyre_ModeBase(_Mode, (INTEGER)_ModeBase)
@@ -261,6 +310,72 @@ AND
 NOT DB_AMP_Plus_GS_Bonus(_CombatID, _)
 THEN
 PROC_AMP_Plus_Pyre2_ClampBase(_CombatID, _ModeBase);
+
+// a fight without a boss in hard mode: the party level band stands in for the mode base, the gear bonus stays
+PROC
+PROC_AMP_Plus_Pyre2_Rebase((GUIDSTRING)_CombatID)
+AND
+DB_AMP_Plus_Pyre2_Regular(_CombatID)
+AND
+DB_AMP_AvgPartyLevel((INTEGER)_Lvl)
+AND
+DB_AMP_Plus_Pyre_LevelBase((INTEGER)_Min, (INTEGER)_Max, (INTEGER)_LevelBase)
+AND
+_Lvl >= _Min
+AND
+_Lvl <= _Max
+AND
+DB_AMP_Plus_GS_Bonus(_CombatID, (INTEGER)_Gs)
+AND
+IntegerSum(_LevelBase, _Gs, (INTEGER)_Raw)
+THEN
+PROC_AMP_Plus_Pyre2_ClampBase(_CombatID, _Raw);
+
+PROC
+PROC_AMP_Plus_Pyre2_Rebase((GUIDSTRING)_CombatID)
+AND
+DB_AMP_Plus_Pyre2_Regular(_CombatID)
+AND
+DB_AMP_AvgPartyLevel((INTEGER)_Lvl)
+AND
+DB_AMP_Plus_Pyre_LevelBase((INTEGER)_Min, (INTEGER)_Max, (INTEGER)_LevelBase)
+AND
+_Lvl >= _Min
+AND
+_Lvl <= _Max
+AND
+NOT DB_AMP_Plus_GS_Bonus(_CombatID, _)
+THEN
+PROC_AMP_Plus_Pyre2_ClampBase(_CombatID, _LevelBase);
+
+// an unknown party level reads as the middle band, as it does for the status caliber
+PROC
+PROC_AMP_Plus_Pyre2_Rebase((GUIDSTRING)_CombatID)
+AND
+DB_AMP_Plus_Pyre2_Regular(_CombatID)
+AND
+NOT DB_AMP_AvgPartyLevel(_)
+AND
+DB_AMP_Plus_Pyre_LevelBase(6, 11, (INTEGER)_LevelBase)
+AND
+DB_AMP_Plus_GS_Bonus(_CombatID, (INTEGER)_Gs)
+AND
+IntegerSum(_LevelBase, _Gs, (INTEGER)_Raw)
+THEN
+PROC_AMP_Plus_Pyre2_ClampBase(_CombatID, _Raw);
+
+PROC
+PROC_AMP_Plus_Pyre2_Rebase((GUIDSTRING)_CombatID)
+AND
+DB_AMP_Plus_Pyre2_Regular(_CombatID)
+AND
+NOT DB_AMP_AvgPartyLevel(_)
+AND
+DB_AMP_Plus_Pyre_LevelBase(6, 11, (INTEGER)_LevelBase)
+AND
+NOT DB_AMP_Plus_GS_Bonus(_CombatID, _)
+THEN
+PROC_AMP_Plus_Pyre2_ClampBase(_CombatID, _LevelBase);
 
 PROC
 PROC_AMP_Plus_Pyre2_ClampBase((GUIDSTRING)_CombatID, (INTEGER)_Raw)
@@ -390,7 +505,7 @@ _N >= _B
 THEN
 PROC_AMP_Plus_PyreTools_TameOpen(_CombatID);
 
-// moves once a round on a boss turn. with two bosses a round guard, not the event, keeps it to one
+// moves once a round on a boss turn. with two bosses the round guard keeps it to one
 // no boss standing means no turn to hang it on, the round start does the work
 
 IF
@@ -429,13 +544,137 @@ DB_AMP_Plus_Pyre2_Round(_CombatID, (INTEGER)_Round)
 THEN
 PROC_AMP_Plus_Pyre2_TickOnce(_CombatID, _Round);
 
+// hard mode without a living boss is an ordinary fight: read once per round tick, a boss that enters later takes it back
+
 PROC
 PROC_AMP_Plus_Pyre2_TickOnce((GUIDSTRING)_CombatID, (INTEGER)_Round)
 AND
 NOT DB_AMP_Plus_Pyre2_Ticked(_CombatID, _Round)
 THEN
 DB_AMP_Plus_Pyre2_Ticked(_CombatID, _Round);
+PROC_AMP_Plus_Pyre2_Classify(_CombatID);
 PROC_AMP_Plus_Pyre2_Round(_CombatID);
+
+// a fight that has seen a boss stays a boss fight to its end, alive or fallen: a boss's death is an escalation, not a way back down
+QRY
+QRY_AMP_Plus_Pyre2_HadBoss((GUIDSTRING)_CombatID)
+AND
+DB_AMP_Plus_Pyre2_Boss(_, _CombatID)
+THEN
+DB_NOOP(1);
+
+PROC
+PROC_AMP_Plus_Pyre2_Classify((GUIDSTRING)_CombatID)
+AND
+DB_AMP_GameMode("HARD")
+AND
+NOT QRY_AMP_Plus_Pyre2_HadBoss(_CombatID)
+AND
+NOT DB_AMP_Plus_Pyre2_Regular(_CombatID)
+THEN
+PROC_AMP_Plus_Pyre2_MarkRegular(_CombatID);
+
+PROC
+PROC_AMP_Plus_Pyre2_Classify((GUIDSTRING)_CombatID)
+AND
+DB_AMP_Plus_Pyre2_Regular(_CombatID)
+AND
+NOT DB_AMP_GameMode("HARD")
+THEN
+PROC_AMP_Plus_Pyre2_UnmarkRegular(_CombatID);
+
+PROC
+PROC_AMP_Plus_Pyre2_Classify((GUIDSTRING)_CombatID)
+AND
+DB_AMP_Plus_Pyre2_Regular(_CombatID)
+AND
+QRY_AMP_Plus_Pyre2_HadBoss(_CombatID)
+THEN
+PROC_AMP_Plus_Pyre2_UnmarkRegular(_CombatID);
+
+// an ordinary fight marked at arming still waits in the ramp: its first tick takes the first step
+PROC
+PROC_AMP_Plus_Pyre2_Classify((GUIDSTRING)_CombatID)
+AND
+DB_AMP_Plus_Pyre2_Regular(_CombatID)
+AND
+DB_AMP_Plus_Pyre_Phase(_CombatID, "RAMP")
+AND
+DB_AMP_Plus_Pyre2_Ticked(_CombatID, _)
+THEN
+PROC_AMP_Plus_Pyre2_MarkRegular(_CombatID);
+
+// the base is written afresh, downward included: the mode base of a boss fight does not carry into an ordinary one
+PROC
+PROC_AMP_Plus_Pyre2_MarkRegular((GUIDSTRING)_CombatID)
+AND
+DB_AMP_Plus_Pyre_Base(_CombatID, (INTEGER)_Old)
+THEN
+NOT DB_AMP_Plus_Pyre_Base(_CombatID, _Old);
+
+PROC
+PROC_AMP_Plus_Pyre2_MarkRegular((GUIDSTRING)_CombatID)
+THEN
+DB_AMP_Plus_Pyre2_Regular(_CombatID);
+PROC_AMP_Plus_Pyre2_Rebase(_CombatID);
+
+// no ramp: the first step is worn from the first round, the rest is growth at the ordinary pace
+// before the first tick only the base is written: a boss whose entry comes after the arming takes the fight back untouched
+PROC
+PROC_AMP_Plus_Pyre2_MarkRegular((GUIDSTRING)_CombatID)
+AND
+DB_AMP_Plus_Pyre2_Ticked(_CombatID, _)
+AND
+DB_AMP_Plus_Pyre_Stage(_CombatID, 0)
+THEN
+PROC_AMP_Plus_Pyre2_SetStage(_CombatID, 1);
+
+PROC
+PROC_AMP_Plus_Pyre2_MarkRegular((GUIDSTRING)_CombatID)
+AND
+DB_AMP_Plus_Pyre2_Ticked(_CombatID, _)
+AND
+DB_AMP_Plus_Pyre_Phase(_CombatID, "RAMP")
+THEN
+PROC_AMP_Plus_Pyre2_SetPhase(_CombatID, "GROW");
+PROC_AMP_Plus_Pyre2_ApplyAll(_CombatID);
+
+// a step carried over by memory stays: the resumed fight keeps its fire, only the player brings it down
+PROC
+PROC_AMP_Plus_Pyre2_MarkRegular((GUIDSTRING)_CombatID)
+AND
+NOT DB_AMP_Plus_Pyre2_MemArmed(_CombatID)
+AND
+DB_AMP_Plus_Pyre_Base(_CombatID, (INTEGER)_B)
+AND
+DB_AMP_Plus_Pyre_Stage(_CombatID, (INTEGER)_S)
+AND
+_S > _B
+THEN
+PROC_AMP_Plus_Pyre2_SetStage(_CombatID, _B);
+
+PROC
+PROC_AMP_Plus_Pyre2_UnmarkRegular((GUIDSTRING)_CombatID)
+AND
+DB_AMP_Plus_Pyre2_Regular(_CombatID)
+AND
+DB_AMP_Plus_Pyre_Base(_CombatID, (INTEGER)_Old)
+THEN
+NOT DB_AMP_Plus_Pyre2_Regular(_CombatID);
+NOT DB_AMP_Plus_Pyre_Base(_CombatID, _Old);
+PROC_AMP_Plus_Pyre2_Rebase(_CombatID);
+PROC_AMP_Plus_Pyre2_ApplyAll(_CombatID);
+
+PROC
+PROC_AMP_Plus_Pyre2_UnmarkRegular((GUIDSTRING)_CombatID)
+AND
+DB_AMP_Plus_Pyre2_Regular(_CombatID)
+AND
+NOT DB_AMP_Plus_Pyre_Base(_CombatID, _)
+THEN
+NOT DB_AMP_Plus_Pyre2_Regular(_CombatID);
+PROC_AMP_Plus_Pyre2_Rebase(_CombatID);
+PROC_AMP_Plus_Pyre2_ApplyAll(_CombatID);
 
 PROC
 PROC_AMP_Plus_Pyre2_NoteRound((GUIDSTRING)_CombatID, (INTEGER)_Round)
@@ -456,14 +695,14 @@ PROC_AMP_Plus_Pyre2_NoteRound((GUIDSTRING)_CombatID, (INTEGER)_Round)
 THEN
 DB_AMP_Plus_Pyre2_Round(_CombatID, _Round);
 
-// read on the round tick, not the round event: the headless tick answers that event too and same-event rule order is unreliable
+// read on the round tick: the headless tick answers the round event too and same-event rule order is unreliable
 
 PROC
 PROC_AMP_Plus_Pyre2_Round((GUIDSTRING)_CombatID)
 THEN
 PROC_AMP_Plus_Pyre2_SetMod(_CombatID);
 
-// ramp-over test stands before the step that completes it, so the round the base is reached ends the ramp
+// ramp-over test stands before the step that completes it: the round that reaches the base ends the ramp
 // reversed, ramp and growth would both move the step on one tick
 
 PROC
@@ -494,12 +733,14 @@ IntegerSum(_S, 1, (INTEGER)_Next)
 THEN
 PROC_AMP_Plus_Pyre2_SetStage(_CombatID, _Next);
 
-// equilibrium is claimed once per value, not held as a floor, which would undo the quench and the buttons next tick
+// equilibrium is claimed once per value; holding it as a floor would undo the quench and the buttons next tick
 
 PROC
 PROC_AMP_Plus_Pyre2_Round((GUIDSTRING)_CombatID)
 AND
 DB_AMP_Plus_Pyre_Phase(_CombatID, "GROW")
+AND
+NOT DB_AMP_Plus_Pyre2_Regular(_CombatID)
 AND
 DB_AMP_Plus_Pyre_Base(_CombatID, (INTEGER)_B)
 AND
@@ -518,6 +759,8 @@ PROC
 PROC_AMP_Plus_Pyre2_Round((GUIDSTRING)_CombatID)
 AND
 DB_AMP_Plus_Pyre_Phase(_CombatID, "GROW")
+AND
+NOT DB_AMP_Plus_Pyre2_Regular(_CombatID)
 AND
 DB_AMP_Plus_Pyre_Base(_CombatID, (INTEGER)_B)
 AND
@@ -575,6 +818,17 @@ PROC_AMP_Plus_Pyre2_CheckReturn(_CombatID);
 PROC
 PROC_AMP_Plus_Pyre2_Grow((GUIDSTRING)_CombatID)
 AND
+DB_AMP_Plus_Pyre2_Regular(_CombatID)
+AND
+DB_AMP_Plus_Pyre2_Cfg("REGULARRATE", (INTEGER)_Rate)
+THEN
+PROC_AMP_Plus_Pyre2_Pour(_CombatID, _Rate);
+
+PROC
+PROC_AMP_Plus_Pyre2_Grow((GUIDSTRING)_CombatID)
+AND
+NOT DB_AMP_Plus_Pyre2_Regular(_CombatID)
+AND
 DB_AMP_AvgPartyLevel((INTEGER)_Lvl)
 AND
 DB_AMP_Plus_Pyre_TempoBand((INTEGER)_Min, (INTEGER)_Max, (INTEGER)_Rate)
@@ -587,6 +841,8 @@ PROC_AMP_Plus_Pyre2_Pour(_CombatID, _Rate);
 
 PROC
 PROC_AMP_Plus_Pyre2_Grow((GUIDSTRING)_CombatID)
+AND
+NOT DB_AMP_Plus_Pyre2_Regular(_CombatID)
 AND
 NOT DB_AMP_AvgPartyLevel(_)
 AND
@@ -616,6 +872,8 @@ PROC_AMP_Plus_Pyre2_Spill((GUIDSTRING)_CombatID)
 AND
 DB_AMP_Plus_Pyre_Prog(_CombatID, (INTEGER)_P)
 AND
+NOT DB_AMP_Plus_Pyre2_Regular(_CombatID)
+AND
 _P >= 100
 AND
 DB_AMP_Plus_Pyre_Stage(_CombatID, (INTEGER)_S)
@@ -632,7 +890,31 @@ NOT DB_AMP_Plus_Pyre_Prog(_CombatID, _P);
 DB_AMP_Plus_Pyre_Prog(_CombatID, _Rest);
 PROC_AMP_Plus_Pyre2_SetStage(_CombatID, _Next);
 
-// at the ceiling the counter parks just short of rolling over, so a raised ceiling is one tick from the next step
+// an ordinary fight climbs to its equilibrium and holds there
+PROC
+PROC_AMP_Plus_Pyre2_Spill((GUIDSTRING)_CombatID)
+AND
+DB_AMP_Plus_Pyre2_Regular(_CombatID)
+AND
+DB_AMP_Plus_Pyre_Prog(_CombatID, (INTEGER)_P)
+AND
+_P >= 100
+AND
+DB_AMP_Plus_Pyre_Stage(_CombatID, (INTEGER)_S)
+AND
+DB_AMP_Plus_Pyre_Base(_CombatID, (INTEGER)_B)
+AND
+_S < _B
+AND
+IntegerSubtract(_P, 100, (INTEGER)_Rest)
+AND
+IntegerSum(_S, 1, (INTEGER)_Next)
+THEN
+NOT DB_AMP_Plus_Pyre_Prog(_CombatID, _P);
+DB_AMP_Plus_Pyre_Prog(_CombatID, _Rest);
+PROC_AMP_Plus_Pyre2_SetStage(_CombatID, _Next);
+
+// at the ceiling the counter parks just short of rolling over: a raised ceiling is one tick from the next step
 PROC
 PROC_AMP_Plus_Pyre2_Spill((GUIDSTRING)_CombatID)
 AND
@@ -654,6 +936,28 @@ DB_AMP_Plus_Pyre2_Armed(_CombatID)
 THEN
 PROC_AMP_Plus_Pyre2_Rebase(_CombatID);
 
+// a boss's death escalates: during the ramp the step jumps to the base, in growth it climbs one step, never past the ceiling
+// the growth rule stands first: the ramp rule below ends in growth, and reversed one death would move the step twice
+
+IF
+Died((CHARACTER)_Boss)
+AND
+DB_AMP_Plus_Pyre2_Boss(_Boss, (GUIDSTRING)_CombatID)
+AND
+DB_AMP_Plus_Pyre2_Armed(_CombatID)
+AND
+DB_AMP_Plus_Pyre_Phase(_CombatID, "GROW")
+AND
+DB_AMP_Plus_Pyre_Stage(_CombatID, (INTEGER)_S)
+AND
+DB_AMP_Plus_Pyre_Cap(_CombatID, (INTEGER)_Cap)
+AND
+_S < _Cap
+AND
+IntegerSum(_S, 1, (INTEGER)_Next)
+THEN
+PROC_AMP_Plus_Pyre2_SetStage(_CombatID, _Next);
+
 IF
 Died((CHARACTER)_Boss)
 AND
@@ -673,7 +977,7 @@ PROC_AMP_Plus_Pyre2_SetStage(_CombatID, _B);
 PROC_AMP_Plus_Pyre2_SetPhase(_CombatID, "GROW");
 
 // engine gives a downed event but no query, so who is down is tracked
-// the step drops once on entering the phase, not per body on the floor
+// the step drops once on entering the phase, for the whole crowd at the same time
 
 IF
 DownedChanged((CHARACTER)_Char, 1)
@@ -757,7 +1061,7 @@ NOT QRY_AMP_Plus_Pyre2_AnyDown(_CombatID)
 THEN
 PROC_AMP_Plus_Pyre2_SetPhase(_CombatID, "GROW");
 
-// alone, nobody is downed before you, so the fall is read off the health bar at turn start
+// alone, nobody is downed before you: the fall is read off the health bar at turn start
 
 IF
 TurnStarted((CHARACTER)_Char)
@@ -860,7 +1164,7 @@ _Pct < _Thr
 THEN
 PROC_AMP_Plus_Pyre2_SetPhase(_CombatID, "GROW");
 
-// the family shares one stack id with a priority per step, so the next step evicts the last. only step zero strips
+// the family shares one stack id with a priority per step: the next step evicts the last. only step zero strips
 
 PROC
 PROC_AMP_Plus_Pyre2_ApplyAll((GUIDSTRING)_CombatID)
@@ -888,7 +1192,7 @@ _S > 0
 THEN
 PROC_AMP_Plus_Pyre2_Ceil(_Char, _CombatID, _S);
 
-// values travel as parameters down the chain, no link reads back the write of the one above
+// values travel as parameters down the chain, no link reads back an earlier link's write
 
 PROC
 PROC_AMP_Plus_Pyre2_Ceil((CHARACTER)_Char, (GUIDSTRING)_CombatID, (INTEGER)_S)
@@ -952,14 +1256,31 @@ PROC_AMP_Plus_Pyre2_Thin(_Char, _CombatID, _S);
 PROC
 PROC_AMP_Plus_Pyre2_Thin((CHARACTER)_Char, (GUIDSTRING)_CombatID, (INTEGER)_S)
 AND
+NOT DB_AMP_Plus_Pyre2_Regular(_CombatID)
+AND
 DB_AMP_Plus_Pyre2_Anchor(_Char, _CombatID)
 THEN
 PROC_AMP_Plus_Pyre2_Personal(_Char, _CombatID, _S);
 
+// an ordinary fight thins every body: hard mode anchors each enemy, and the anchor branch above stands aside there
+QRY
+QRY_AMP_Plus_Pyre2_Thins((CHARACTER)_Char, (GUIDSTRING)_CombatID)
+AND
+NOT DB_AMP_Plus_Pyre2_Anchor(_Char, _CombatID)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_AMP_Plus_Pyre2_Thins((CHARACTER)_Char, (GUIDSTRING)_CombatID)
+AND
+DB_AMP_Plus_Pyre2_Regular(_CombatID)
+THEN
+DB_NOOP(1);
+
 PROC
 PROC_AMP_Plus_Pyre2_Thin((CHARACTER)_Char, (GUIDSTRING)_CombatID, (INTEGER)_S)
 AND
-NOT DB_AMP_Plus_Pyre2_Anchor(_Char, _CombatID)
+QRY_AMP_Plus_Pyre2_Thins(_Char, _CombatID)
 AND
 DB_AMP_Plus_Pyre2_Crowd(_CombatID, (INTEGER)_N)
 AND
@@ -978,7 +1299,7 @@ PROC_AMP_Plus_Pyre2_Personal(_Char, _CombatID, _Left);
 PROC
 PROC_AMP_Plus_Pyre2_Thin((CHARACTER)_Char, (GUIDSTRING)_CombatID, (INTEGER)_S)
 AND
-NOT DB_AMP_Plus_Pyre2_Anchor(_Char, _CombatID)
+QRY_AMP_Plus_Pyre2_Thins(_Char, _CombatID)
 AND
 DB_AMP_Plus_Pyre2_Crowd(_CombatID, (INTEGER)_N)
 AND
@@ -994,11 +1315,11 @@ _Left <= 0
 THEN
 PROC_AMP_Plus_Pyre2_Personal(_Char, _CombatID, 1);
 
-// an empty roster reads as no crowd, not the largest
+// an empty roster reads as no crowd: the largest count does not stand in for it
 PROC
 PROC_AMP_Plus_Pyre2_Thin((CHARACTER)_Char, (GUIDSTRING)_CombatID, (INTEGER)_S)
 AND
-NOT DB_AMP_Plus_Pyre2_Anchor(_Char, _CombatID)
+QRY_AMP_Plus_Pyre2_Thins(_Char, _CombatID)
 AND
 DB_AMP_Plus_Pyre2_Crowd(_CombatID, 0)
 THEN
@@ -1034,7 +1355,7 @@ THEN
 PROC_AMP_Plus_Pyre2_Final(_Char, _CombatID, _Raw);
 
 // halving comes last, on what the creature wears: thinning and the ray ceiling are already in it
-// it reads a fact instead of applying once, so later dressings come out halved and a second press does nothing
+// it reads a fact instead of applying once: later dressings come out halved and a second press does nothing
 
 PROC
 PROC_AMP_Plus_Pyre2_Final((CHARACTER)_Char, (GUIDSTRING)_CombatID, (INTEGER)_N)
@@ -1148,7 +1469,7 @@ PROC_AMP_Plus_Pyre2_Put((CHARACTER)_Char, 0)
 THEN
 PROC_AMP_Plus_Pyre2_Strip(_Char);
 
-// status name is built, not matched. ApplyStatus takes a string and forty near-identical bodies are not a table
+// status name is built. ApplyStatus takes a string and forty near-identical bodies are not a table
 
 PROC
 PROC_AMP_Plus_Pyre2_Put((CHARACTER)_Char, (INTEGER)_N)
@@ -1420,6 +1741,13 @@ NOT DB_AMP_Plus_Pyre2_Crowd(_CombatID, _N);
 PROC
 PROC_AMP_Plus_Pyre2_Teardown((GUIDSTRING)_CombatID)
 AND
+DB_AMP_Plus_Pyre2_Regular(_CombatID)
+THEN
+NOT DB_AMP_Plus_Pyre2_Regular(_CombatID);
+
+PROC
+PROC_AMP_Plus_Pyre2_Teardown((GUIDSTRING)_CombatID)
+AND
 DB_AMP_Plus_Pyre2_Tamed(_CombatID)
 THEN
 NOT DB_AMP_Plus_Pyre2_Tamed(_CombatID);
@@ -1581,7 +1909,7 @@ PROC_AMP_Plus_Pyre2_DrainTeardownDown(_CombatID);
 
 
 // refreshed on every base write, the base is recomputed each round because gear score lands on another event
-// figure is the fight's own less what the ray took off this body, so the douse shows on the line
+// figure is the fight's own less what the ray took off this body: the douse shows on the line
 
 PROC
 PROC_AMP_Plus_Pyre2_ShowEq((GUIDSTRING)_CombatID, (INTEGER)_N)

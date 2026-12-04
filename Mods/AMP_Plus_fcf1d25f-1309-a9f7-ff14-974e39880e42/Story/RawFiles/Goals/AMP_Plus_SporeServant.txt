@@ -1,0 +1,165 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+// A creature raised by Animating Spores stops being the boss it was in life.
+// The spore status already blocks spellcasting; boss auras, legendary actions and
+// AMP boss overlays are stripped here, and the AI is cut back to a basic attacker.
+
+IF
+StatusApplied((CHARACTER)_C, "CREATURE_SPORE_SERVANT", _, _)
+THEN
+PROC_AMP_Plus_SporeServant(_C);
+
+IF
+EnteredCombat((CHARACTER)_C, _)
+AND
+HasActiveStatus(_C, "CREATURE_SPORE_SERVANT", 1)
+THEN
+PROC_AMP_Plus_SporeServant(_C);
+
+IF
+TurnStarted((CHARACTER)_C)
+AND
+HasActiveStatus(_C, "CREATURE_SPORE_SERVANT", 1)
+THEN
+PROC_AMP_Plus_SporeServant(_C);
+
+IF
+StatusApplied((CHARACTER)_C, (STRING)_Status, _, _)
+AND
+HasActiveStatus(_C, "CREATURE_SPORE_SERVANT", 1)
+AND
+IsSubstring(_Status, "AMP_ECLIPSE", 1)
+THEN
+PROC_AMP_Plus_SporeServant(_C);
+
+IF
+StatusApplied((CHARACTER)_C, "AMP_ULTRA_BOSS_OVERLAY", _, _)
+AND
+HasActiveStatus(_C, "CREATURE_SPORE_SERVANT", 1)
+THEN
+PROC_AMP_Plus_SporeServant(_C);
+
+PROC
+PROC_AMP_Plus_SporeServant((CHARACTER)_C)
+THEN
+SetIsBoss(_C, 0);
+PROC_AMP_Plus_StripEclipse(_C);
+RemoveStatus(_C, "AMP_ULTRA_BOSS_OVERLAY", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "AMP_ULTRA_NPC_OVERLAY", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "AMP_BOSS_ANTIDEATH_CHARGE", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "AMP_BOSS_ANTIDEATH_SPENT", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "AMP_BOSS_POSSESSED", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "AMP_PLUS_NERE_HARD", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "AMP_PLUS_NERE_MIRROR_1", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "AMP_PLUS_NERE_MIRROR_2", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "AMP_PLUS_NERE_MIRROR_3", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "AMP_PLUS_NERE_MIRROR_CD", NULL_00000000-0000-0000-0000-000000000000);
+RemovePassive(_C, "AMP_Plus_Nere_Mirror");
+RemovePassive(_C, "AMP_Eclipse_DetectResourceUser");
+RemovePassive(_C, "AMP_Eclipse_Trigger");
+RemovePassive(_C, "AMP_Mirror_OnCC_Watcher");
+RemovePassive(_C, "AMP_Mirror_OnTurn_Watcher");
+RemovePassive(_C, "LegendaryAction_AdamantineGolem_KineticArmor");
+RemovePassive(_C, "LegendaryAction_Apostle_Gaze");
+RemovePassive(_C, "LegendaryAction_Automaton_ChainStaticBolt");
+RemovePassive(_C, "LegendaryAction_Bulette_DiamondScalesBurst");
+RemovePassive(_C, "LegendaryAction_EyebeamNova_Counter_Logic");
+RemovePassive(_C, "LegendaryAction_FOR_Owlbear");
+RemovePassive(_C, "LegendaryAction_FOR_SpiderQueen");
+RemovePassive(_C, "LegendaryAction_GOB_Dror");
+RemovePassive(_C, "LegendaryAction_HAG_Counterswap");
+RemovePassive(_C, "LegendaryAction_HAG_Counterswap_Double");
+RemovePassive(_C, "LegendaryAction_Interrupt_CRE_GithyankiInquisitor_VlaakithsMindSword");
+RemovePassive(_C, "LegendaryAction_LOW_BhaalTemple_MarkedForMurder");
+RemovePassive(_C, "LegendaryAction_LOW_BhaalsRetribution_Orin");
+RemovePassive(_C, "LegendaryAction_LOW_BhaalsRetribution_Sarevok");
+RemovePassive(_C, "LegendaryAction_LOW_BloodSwipe_Orin");
+RemovePassive(_C, "LegendaryAction_LOW_Cazador_BatSwarm");
+RemovePassive(_C, "LegendaryAction_LOW_Cazador_BatSwarm_Block");
+RemovePassive(_C, "LegendaryAction_LOW_Cazador_BatSwarm_Huge");
+RemovePassive(_C, "LegendaryAction_LOW_Cazador_BatSwarm_Large");
+RemovePassive(_C, "LegendaryAction_LOW_Cazador_BatSwarm_Small");
+RemovePassive(_C, "LegendaryAction_LOW_FatherCarrion_SpiritParade");
+RemovePassive(_C, "LegendaryAction_LOW_GithyankiPaladin_VlaakithsCry");
+RemovePassive(_C, "LegendaryAction_LOW_GithyankiProdigy_PacifyingAura");
+RemovePassive(_C, "LegendaryAction_LOW_Raphael");
+RemovePassive(_C, "LegendaryAction_LOW_Raphael_Ascended");
+RemovePassive(_C, "LegendaryAction_LOW_Viconia_DarkSentinel");
+RemovePassive(_C, "LegendaryAction_LOW_Viconia_HeartWrench");
+RemovePassive(_C, "LegendaryAction_MOO_Ketheric_GeneralsWrath");
+RemovePassive(_C, "LegendaryAction_MidasWrath_TollCollector");
+RemovePassive(_C, "LegendaryAction_MixChangeExplosion_Brewer");
+RemovePassive(_C, "LegendaryAction_Oliver_Cursedome");
+RemovePassive(_C, "LegendaryAction_SCL_Drider_PsionicVengeance");
+RemovePassive(_C, "LegendaryAction_SHA_Necromancer_LandOfTheDead");
+RemovePassive(_C, "LegendaryAction_SHA_Necromancer_SpectralForm");
+RemovePassive(_C, "LegendaryAction_SHA_Necromancer_SpectralForm_Technical");
+RemovePassive(_C, "LegendaryAction_SHA_Orthon");
+RemovePassive(_C, "LegendaryAction_ShamblingMound_OverwhelmingGrowth");
+RemovePassive(_C, "LegendaryAction_Surgeon_GrapplingArm");
+RemovePassive(_C, "LegendaryAction_Surgeon_MindScreech");
+RemovePassive(_C, "LegendaryAction_TWN_VlaakithsKillers_SoulSyphon");
+RemovePassive(_C, "LegendaryAction_UND_Nere_PsychicMirror");
+RemovePassive(_C, "LegendaryAction_WYR_DivineBeckoning_Gortash");
+RemoveStatus(_C, "LEGENDARYACTION_ADAMANTINEGOLEM_KINETICARMOR", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_APOSTLE_GAZE", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_AUTOMATON_CHAINSTATICBOLT", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_BULETTE_DIAMONDSCALESBURST", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_CRE_GITHYANKIINQUISITOR_VLAAKITHSMINDSWORD", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_CRE_GITHYANKIINQUISITOR_VLAAKITHSMINDSWORD_2", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_FOR_OWLBEAR_CALLCONSORT", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_FOR_SPIDERQUEEN_SILKTOMB", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_GOB_DROR_GALVANISE", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_HAG_COUNTERSWAP", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_HAG_COUNTERSWAP_DOUBLE", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_LOW_BHAALTEMPLE_MARKEDFORMURDER", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_LOW_BLOODSWIPE_ORIN", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_LOW_CAZADOR_BATSWARM", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_LOW_CAZADOR_BATSWARM_HEAL", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_LOW_CAZADOR_BATSWARM_HUGE", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_LOW_CAZADOR_BATSWARM_LARGE", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_LOW_FATHERCARRION_SPIRITPARADE", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_LOW_GITHYANKIPALADIN_VLAAKITHSCRY", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_LOW_GITHYANKIPRODIGY_PACIFYINGAURA", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_LOW_ORIN_BHAALSRETRIBUTION", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_LOW_RAPHAEL_BEGUILINGREBUKE", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_LOW_RAPHAEL_CASCADEOFSOULS", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_LOW_SAREVOK_BHAALSRETRIBUTION", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_LOW_VICONIA_DARKSENTINEL", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_LOW_VICONIA_HEARTWRENCH", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_MIDASWRATH_TOLLCOLLECTOR", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_MIXCHANGEEXPLOSION_BREWER", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_MOO_KETHERIC_GENERALSWRATH", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_OLIVER_CURSEDOME", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_SCL_DRIDER_PSIONICVENGEANCE", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_SHA_NECROMANCER_LANDOFTHEDEAD", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_SHA_NECROMANCER_SPECTRALFORM", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_SHA_ORTHON_BLINDINGPURSUIT", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_SPECTATOR_EYEBEAMNOVA", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_SPECTATOR_EYEBEAMNOVA_COUNTER_0", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_SPECTATOR_EYEBEAMNOVA_COUNTER_1", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_SPECTATOR_EYEBEAMNOVA_COUNTER_2", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_SPECTATOR_EYEBEAMNOVA_COUNTER_3", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_SPECTATOR_EYEBEAMNOVA_COUNTER_4", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_SPECTATOR_EYEBEAMNOVA_COUNTER_5", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_TWN_GRAPPLINGARM_SURGEON", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_TWN_MINDSCREECH_SURGEON", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_TWN_SOULSYPHON_VLAAKITHKILLERS", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_UND_NERE_PSYCHICMIRROR", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_C, "LEGENDARYACTION_WYR_DIVINEBECKONING_GORTASH", NULL_00000000-0000-0000-0000-000000000000);
+RemoveSpell(_C, "Projectile_Jump", 0);
+RemoveSpell(_C, "Target_Shove", 0);
+RemoveSpell(_C, "Shout_Dash_NPC", 0);
+RemoveSpell(_C, "Throw_Throw", 0);
+RemoveSpell(_C, "Shout_Hide", 0);
+RemoveSpell(_C, "Shout_Disengage", 0);
+RemoveSpell(_C, "Projectile_Jump_Bulette", 0);
+PROC_SetAnubisConfig(_C, "DefaultMonster");
+RequestSetBaseArchetype(_C, "zombie");
+
+EXITSECTION
+ENDEXITSECTION

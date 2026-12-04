@@ -1,0 +1,22 @@
+new entry "MAG_FlamingFist_Flame_Armor_initiative"
+type "PassiveData"
+using "MAG_InitiativeBonus_2_Passive"
+data "Properties" "Highlighted"
+
+new entry "MAG_FlamingFist_Flame_Armor_fireEndurance"
+type "PassiveData"
+using "MAG_LesserFlamingDispersion_Passive"
+data "Properties" "Highlighted"
+data "DescriptionParams" "3"
+data "Boosts" "RollBonus(SavingThrow, 3);Resistance(Fire, Resistant)"
+
+new entry "MAG_FlamingFist_Flame_Armor_fireShieldWarm"
+type "SpellData"
+using "Shout_MAG_FireShield_Warm"
+data "Cooldown" "OncePerCombat"
+
+new entry "MAG_FlamingFist_Flame_Armor"
+type "Armor"
+using "MAG_FlamingFist_Flame_Armor"
+data "Boosts" "IF(not HasPassive('MediumArmorMaster', context.Source)):Disadvantage(Skill,Stealth);UnlockSpell(MAG_FlamingFist_Flame_Armor_fireShieldWarm)"
+data "PassivesOnEquip" "MAG_FlamingFist_Flame_Armor_initiative;MAG_FlamingFist_Flame_Armor_fireEndurance"

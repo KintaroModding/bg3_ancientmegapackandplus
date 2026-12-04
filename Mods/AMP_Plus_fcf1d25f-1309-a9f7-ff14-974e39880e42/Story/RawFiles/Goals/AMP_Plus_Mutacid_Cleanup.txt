@@ -106,5 +106,21 @@ DB_Players((CHARACTER)_P)
 THEN
 LeaveCombat(_P);
 
+// the ally status is applied once on spawn and a boost does not survive every combat
+// re-evaluation, so the owner link is re-asserted each round the slime fights beside its owner
+
+IF
+CombatRoundStarted((GUIDSTRING)_CombatID, _)
+AND
+DB_AMP_Mutacid_SlimeOwner((CHARACTER)_Slime, (CHARACTER)_Owner)
+AND
+DB_Is_InCombat(_Slime, _CombatID)
+AND
+DB_Is_InCombat(_Owner, _CombatID)
+AND
+IsDead(_Slime, 0)
+THEN
+ApplyStatus(_Slime, "AMP_ACIDSLIME_PARTY_ALLY", -1.0, 1, _Owner);
+
 EXITSECTION
 ENDEXITSECTION

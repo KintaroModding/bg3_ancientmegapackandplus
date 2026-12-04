@@ -1,0 +1,11 @@
+new entry "MAG_PHB_OfJumping_Ring_Jump"
+type "SpellData"
+using "Shout_MAG_Jump"
+data "Cooldown" "None"
+data "UseCosts" "ActionPoint:1"
+data "TooltipStatusApply" ""
+
+new entry "MAG_PHB_OfJumping_Ring"
+type "Armor"
+using "MAG_PHB_OfJumping_Ring"
+data "Boosts" "UnlockSpell(MAG_PHB_OfJumping_Ring_Jump)"

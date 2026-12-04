@@ -1,0 +1,338 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+// state 1: the prompt. yes starts the run of ascensions, no closes the system for good
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Plus_Asc_Prompt", 1)
+AND
+DB_AMP_Plus_Asc_State(1)
+THEN
+NOT DB_AMP_Plus_Asc_State(1);
+DB_AMP_Plus_Asc_State(3);
+DB_AMP_Plus_Asc_AscIdx(1);
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Asc_1");
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Plus_Asc_Prompt", 0)
+AND
+DB_AMP_Plus_Asc_State(1)
+THEN
+NOT DB_AMP_Plus_Asc_State(1);
+DB_AMP_Plus_Asc_State(2);
+
+// state 3: ascension window. yes keeps the pick and asks for its price, no shows the next one
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Plus_Asc_Asc_1", 1)
+AND
+DB_AMP_Plus_Asc_State(3)
+AND
+DB_AMP_Plus_Asc_AscIdx(1)
+THEN
+NOT DB_AMP_Plus_Asc_State(3);
+DB_AMP_Plus_Asc_Ascension(1);
+DB_AMP_Plus_Asc_State(4);
+DB_AMP_Plus_Asc_PriceIdx(1);
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Price_1");
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Plus_Asc_Asc_1", 0)
+AND
+DB_AMP_Plus_Asc_State(3)
+AND
+DB_AMP_Plus_Asc_AscIdx(1)
+THEN
+NOT DB_AMP_Plus_Asc_AscIdx(1);
+DB_AMP_Plus_Asc_AscIdx(2);
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Asc_2");
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Plus_Asc_Asc_2", 1)
+AND
+DB_AMP_Plus_Asc_State(3)
+AND
+DB_AMP_Plus_Asc_AscIdx(2)
+THEN
+NOT DB_AMP_Plus_Asc_State(3);
+DB_AMP_Plus_Asc_Ascension(2);
+DB_AMP_Plus_Asc_State(4);
+DB_AMP_Plus_Asc_PriceIdx(1);
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Price_1");
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Plus_Asc_Asc_2", 0)
+AND
+DB_AMP_Plus_Asc_State(3)
+AND
+DB_AMP_Plus_Asc_AscIdx(2)
+THEN
+NOT DB_AMP_Plus_Asc_AscIdx(2);
+DB_AMP_Plus_Asc_AscIdx(3);
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Asc_3");
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Plus_Asc_Asc_3", 1)
+AND
+DB_AMP_Plus_Asc_State(3)
+AND
+DB_AMP_Plus_Asc_AscIdx(3)
+THEN
+NOT DB_AMP_Plus_Asc_State(3);
+DB_AMP_Plus_Asc_Ascension(3);
+DB_AMP_Plus_Asc_State(4);
+DB_AMP_Plus_Asc_PriceIdx(1);
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Price_1");
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Plus_Asc_Asc_3", 0)
+AND
+DB_AMP_Plus_Asc_State(3)
+AND
+DB_AMP_Plus_Asc_AscIdx(3)
+THEN
+NOT DB_AMP_Plus_Asc_AscIdx(3);
+DB_AMP_Plus_Asc_AscIdx(4);
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Asc_4");
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Plus_Asc_Asc_4", 1)
+AND
+DB_AMP_Plus_Asc_State(3)
+AND
+DB_AMP_Plus_Asc_AscIdx(4)
+THEN
+NOT DB_AMP_Plus_Asc_State(3);
+DB_AMP_Plus_Asc_Ascension(4);
+DB_AMP_Plus_Asc_State(4);
+DB_AMP_Plus_Asc_PriceIdx(1);
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Price_1");
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Plus_Asc_Asc_4", 0)
+AND
+DB_AMP_Plus_Asc_State(3)
+AND
+DB_AMP_Plus_Asc_AscIdx(4)
+THEN
+NOT DB_AMP_Plus_Asc_AscIdx(4);
+DB_AMP_Plus_Asc_AscIdx(1);
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Asc_1");
+
+// state 4: price window. yes locks the pair in for good, no shows the next one
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Plus_Asc_Price_1", 1)
+AND
+DB_AMP_Plus_Asc_State(4)
+AND
+DB_AMP_Plus_Asc_PriceIdx(1)
+THEN
+NOT DB_AMP_Plus_Asc_State(4);
+NOT DB_AMP_Plus_Asc_PriceIdx(1);
+DB_AMP_Plus_Asc_Price(1);
+DB_AMP_Plus_Asc_State(5);
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Plus_Asc_Price_1", 0)
+AND
+DB_AMP_Plus_Asc_State(4)
+AND
+DB_AMP_Plus_Asc_PriceIdx(1)
+THEN
+NOT DB_AMP_Plus_Asc_PriceIdx(1);
+DB_AMP_Plus_Asc_PriceIdx(2);
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Price_2");
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Plus_Asc_Price_2", 1)
+AND
+DB_AMP_Plus_Asc_State(4)
+AND
+DB_AMP_Plus_Asc_PriceIdx(2)
+THEN
+NOT DB_AMP_Plus_Asc_State(4);
+NOT DB_AMP_Plus_Asc_PriceIdx(2);
+DB_AMP_Plus_Asc_Price(2);
+DB_AMP_Plus_Asc_State(5);
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Plus_Asc_Price_2", 0)
+AND
+DB_AMP_Plus_Asc_State(4)
+AND
+DB_AMP_Plus_Asc_PriceIdx(2)
+THEN
+NOT DB_AMP_Plus_Asc_PriceIdx(2);
+DB_AMP_Plus_Asc_PriceIdx(3);
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Price_3");
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Plus_Asc_Price_3", 1)
+AND
+DB_AMP_Plus_Asc_State(4)
+AND
+DB_AMP_Plus_Asc_PriceIdx(3)
+THEN
+NOT DB_AMP_Plus_Asc_State(4);
+NOT DB_AMP_Plus_Asc_PriceIdx(3);
+DB_AMP_Plus_Asc_Price(3);
+DB_AMP_Plus_Asc_State(5);
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Plus_Asc_Price_3", 0)
+AND
+DB_AMP_Plus_Asc_State(4)
+AND
+DB_AMP_Plus_Asc_PriceIdx(3)
+THEN
+NOT DB_AMP_Plus_Asc_PriceIdx(3);
+DB_AMP_Plus_Asc_PriceIdx(4);
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Price_4");
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Plus_Asc_Price_4", 1)
+AND
+DB_AMP_Plus_Asc_State(4)
+AND
+DB_AMP_Plus_Asc_PriceIdx(4)
+THEN
+NOT DB_AMP_Plus_Asc_State(4);
+NOT DB_AMP_Plus_Asc_PriceIdx(4);
+DB_AMP_Plus_Asc_Price(4);
+DB_AMP_Plus_Asc_State(5);
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_Plus_Asc_Price_4", 0)
+AND
+DB_AMP_Plus_Asc_State(4)
+AND
+DB_AMP_Plus_Asc_PriceIdx(4)
+THEN
+NOT DB_AMP_Plus_Asc_PriceIdx(4);
+DB_AMP_Plus_Asc_PriceIdx(1);
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Price_1");
+
+// the pending window is shown to the host once the host stands out of combat; one clause per state guards it against a second open
+
+PROC
+PROC_AMP_Plus_Asc_Reopen()
+AND
+DB_AMP_Plus_Asc_State(1)
+AND
+GetHostCharacter((CHARACTER)_Host)
+AND
+NOT IsInCombat(_Host, 1)
+THEN
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Prompt");
+
+PROC
+PROC_AMP_Plus_Asc_Reopen()
+AND
+DB_AMP_Plus_Asc_State(3)
+AND
+DB_AMP_Plus_Asc_AscIdx(1)
+AND
+GetHostCharacter((CHARACTER)_Host)
+AND
+NOT IsInCombat(_Host, 1)
+THEN
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Asc_1");
+
+PROC
+PROC_AMP_Plus_Asc_Reopen()
+AND
+DB_AMP_Plus_Asc_State(3)
+AND
+DB_AMP_Plus_Asc_AscIdx(2)
+AND
+GetHostCharacter((CHARACTER)_Host)
+AND
+NOT IsInCombat(_Host, 1)
+THEN
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Asc_2");
+
+PROC
+PROC_AMP_Plus_Asc_Reopen()
+AND
+DB_AMP_Plus_Asc_State(3)
+AND
+DB_AMP_Plus_Asc_AscIdx(3)
+AND
+GetHostCharacter((CHARACTER)_Host)
+AND
+NOT IsInCombat(_Host, 1)
+THEN
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Asc_3");
+
+PROC
+PROC_AMP_Plus_Asc_Reopen()
+AND
+DB_AMP_Plus_Asc_State(3)
+AND
+DB_AMP_Plus_Asc_AscIdx(4)
+AND
+GetHostCharacter((CHARACTER)_Host)
+AND
+NOT IsInCombat(_Host, 1)
+THEN
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Asc_4");
+
+PROC
+PROC_AMP_Plus_Asc_Reopen()
+AND
+DB_AMP_Plus_Asc_State(4)
+AND
+DB_AMP_Plus_Asc_PriceIdx(1)
+AND
+GetHostCharacter((CHARACTER)_Host)
+AND
+NOT IsInCombat(_Host, 1)
+THEN
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Price_1");
+
+PROC
+PROC_AMP_Plus_Asc_Reopen()
+AND
+DB_AMP_Plus_Asc_State(4)
+AND
+DB_AMP_Plus_Asc_PriceIdx(2)
+AND
+GetHostCharacter((CHARACTER)_Host)
+AND
+NOT IsInCombat(_Host, 1)
+THEN
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Price_2");
+
+PROC
+PROC_AMP_Plus_Asc_Reopen()
+AND
+DB_AMP_Plus_Asc_State(4)
+AND
+DB_AMP_Plus_Asc_PriceIdx(3)
+AND
+GetHostCharacter((CHARACTER)_Host)
+AND
+NOT IsInCombat(_Host, 1)
+THEN
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Price_3");
+
+PROC
+PROC_AMP_Plus_Asc_Reopen()
+AND
+DB_AMP_Plus_Asc_State(4)
+AND
+DB_AMP_Plus_Asc_PriceIdx(4)
+AND
+GetHostCharacter((CHARACTER)_Host)
+AND
+NOT IsInCombat(_Host, 1)
+THEN
+OpenMessageBoxYesNo(_Host, "AMP_Plus_Asc_Price_4");
+
+EXITSECTION
+
+ENDEXITSECTION

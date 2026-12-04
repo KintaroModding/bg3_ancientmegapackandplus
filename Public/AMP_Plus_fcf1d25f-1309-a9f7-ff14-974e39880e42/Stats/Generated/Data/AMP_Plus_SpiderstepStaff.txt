@@ -12,7 +12,7 @@ data "DescriptionParams" "2"
 data "Properties" "Highlighted"
 data "StatsFunctorContext" "OnStatusApply"
 data "Conditions" "Enemy() and not Self() and HasStatus('WEB',context.Target)"
-data "StatsFunctors" "IF(not HasStatus('MAG_POISON_POISON_LETHALITY',context.Target)):ApplyStatus(MAG_POISON_POISON_LETHALITY,100,2);IF(not HasStatus('AMP_RUSMAGE_CURSE_EXTRA_DAMAGE',context.Target)):ApplyStatus(AMP_RUSMAGE_CURSE_EXTRA_DAMAGE,100,2)"
+data "StatsFunctors" "IF(not HasStatus('MAG_POISON_POISON_LETHALITY',context.Target)):ApplyStatus(MAG_POISON_POISON_LETHALITY,100,2);IF(not HasStatus('AMP_RUSMAGE_CURSE_CONSTITUTION',context.Target)):ApplyStatus(AMP_RUSMAGE_CURSE_CONSTITUTION,100,2)"
 
 new entry "FOR_WebStaff_rayOfSickness"
 type "SpellData"

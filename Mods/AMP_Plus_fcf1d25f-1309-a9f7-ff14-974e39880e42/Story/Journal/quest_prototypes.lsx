@@ -30281,6 +30281,33 @@ UND_TheDrowNere_Dead.lsj on node N3"/>
                                 </node>
                             </children>
                         </node>
+                        <node id="QuestStep">
+                            <attribute id="Achievement" type="FixedString" value=""/>
+                            <attribute id="Description" type="TranslatedString" handle="h952cf92fg46b8g4478gb6c5g021a891127f1" version="2"/>
+                            <attribute id="DevComment" type="FixedString" value="Boss Grym kill reward"/>
+                            <attribute id="DialogFlagGUID" type="guid" value="1ba9727a-1d79-40af-bb69-4fa35863f3b2"/>
+                            <attribute id="ExperienceReward" type="guid" value="00000000-0000-0000-0000-000000000000"/>
+                            <attribute id="ID" type="FixedString" value="AMP_Plus_Grym"/>
+                            <attribute id="LevelOverride" type="int32" value="0"/>
+                            <attribute id="Objective" type="FixedString" value="HIDDEN_WLD_Boosters_Objective"/>
+                            <attribute id="QuestRewardCount" type="int32" value="1"/>
+                            <attribute id="QuestRewardLevel" type="int32" value="0"/>
+                            <attribute id="QuestStepGuid" type="guid" value="d5eace98-47fd-4f68-b851-7a7733222a92"/>
+                            <attribute id="QuestTitleOverride" type="TranslatedString" handle="h6f2d949agc0aag4ca6g95cfg558c2734f5ee" version="1"/>
+                            <attribute id="ReputationGain" type="int32" value="0"/>
+                            <attribute id="RewardAdditionalGold " type="guid" value="00000000-0000-0000-0000-000000000000"/>
+                            <attribute id="RewardAdditionalOwnerGUID" type="guid" value="00000000-0000-0000-0000-000000000000"/>
+                            <attribute id="RewardAdditionalOwnerLevelName" type="LSString" value=""/>
+                            <attribute id="RewardAdditionalOwnerName" type="LSString" value=""/>
+                            <attribute id="RewardAdditionalTreasureTable" type="FixedString" value=""/>
+                            <attribute id="StatTriggerGUID" type="guid" value="1d8c82bc-56fb-4592-9358-534f47bd6544"/>
+                            <attribute id="UnlockDisable" type="int32" value="1"/>
+                            <children>
+                                <node id="QuestRewardOptionalTables">
+                                    <attribute id="QuestRewardOptionalTables" type="FixedString" value="REL_Emergent_Grym"/>
+                                </node>
+                            </children>
+                        </node>
                     </children>
                 </node>
                 <node id="Quest">
@@ -31321,7 +31348,7 @@ UND_TheDrowNere_Dead.lsj on node N3"/>
                             <attribute id="ID" type="FixedString" value="GolemDefeated"/>
                             <attribute id="LevelOverride" type="int32" value="0"/>
                             <attribute id="Objective" type="FixedString" value="UND_AdamantineForge_PickUpItem"/>
-                            <attribute id="QuestRewardCount" type="int32" value="1"/>
+                            <attribute id="QuestRewardCount" type="int32" value="0"/>
                             <attribute id="QuestRewardLevel" type="int32" value="0"/>
                             <attribute id="QuestStepGuid" type="guid" value="18a5641c-b354-fb15-1a4d-4d6aa7aab1a0"/>
                             <attribute id="QuestTitleOverride" type="TranslatedString" handle="ls::TranslatedStringRepository::s_HandleUnknown" version="0"/>
@@ -31333,11 +31360,6 @@ UND_TheDrowNere_Dead.lsj on node N3"/>
                             <attribute id="RewardAdditionalTreasureTable" type="FixedString" value=""/>
                             <attribute id="StatTriggerGUID" type="guid" value="00000000-0000-0000-0000-000000000000"/>
                             <attribute id="UnlockDisable" type="int32" value="0"/>
-                            <children>
-                                <node id="QuestRewardOptionalTables">
-                                    <attribute id="QuestRewardOptionalTables" type="FixedString" value="REL_Emergent_Grym"/>
-                                </node>
-                            </children>
                         </node>
                         <node id="QuestStep">
                             <attribute id="Achievement" type="FixedString" value=""/>

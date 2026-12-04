@@ -1,0 +1,11 @@
+new entry "MAG_Martial_Exertion_Gloves"
+type "Armor"
+using "MAG_Martial_Exertion_Gloves"
+data "Boosts" "Ability(Strength,1);Ability(Dexterity,1,22);UnlockSpell(MAG_Martial_Exertion_Gloves_Exertion)"
+
+new entry "MAG_Martial_Exertion_Gloves_Exertion"
+type "SpellData"
+data "SpellType" "Shout"
+using "Shout_MAG_Martial_Exertion"
+data "SpellProperties" "IF(HasAnyExtraAttack(context.Source)):ApplyStatus(MAG_MARTIAL_EXERTION_Q,100,1);IF(not HasAnyExtraAttack(context.Source)):ApplyStatus(MAG_MARTIAL_EXERTION,100,1);DealDamage(2d6, Piercing)"
+data "DescriptionParams" "DealDamage(2d6, Piercing)"

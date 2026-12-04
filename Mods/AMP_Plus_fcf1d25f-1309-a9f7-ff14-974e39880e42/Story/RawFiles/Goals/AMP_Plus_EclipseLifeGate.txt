@@ -20,6 +20,24 @@ DB_AMP_Eclipse_HasInfo(_C)
 THEN
 RemoveStatus(_C, "AMP_PLUS_ECLIPSE_SPENT", NULL_00000000-0000-0000-0000-000000000000);
 
+// Ketheric's second phase is a status polymorph, not a shapeshift: the spent mark from
+// phase one survives, and the polymorph drops the boss flag and the carrier with it.
+// re-assert all three once the form settles, so the apostle gets its own eclipse.
+IF
+StatusApplied((CHARACTER)_C, "MOO_KETHERIC_APOSTLEFORM", _, _)
+THEN
+RealtimeObjectTimerLaunch(_C, "AMP_Plus_EclipseKethericForm", 1000);
+
+IF
+ObjectTimerFinished((CHARACTER)_C, "AMP_Plus_EclipseKethericForm")
+AND
+DB_AMP_Eclipse_Active(1)
+THEN
+SetIsBoss(_C, 1);
+RemoveStatus(_C, "AMP_PLUS_ECLIPSE_SPENT", NULL_00000000-0000-0000-0000-000000000000);
+PROC_AMP_Eclipse_ApplyInfo(_C);
+ApplyStatus(_C, "AMP_ECLIPSE_RESOURCE_USER", -1.0, 1, _C);
+
 EXITSECTION
 
 ENDEXITSECTION

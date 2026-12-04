@@ -1,0 +1,80 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+// A3: only the first affix that departs from the mode default is pardoned
+
+IF
+DB_AMP_Plus_Asc_State(5)
+AND
+DB_AMP_Plus_Asc_Ascension(3)
+AND
+DB_AMP_Plus_AffixDeviation((STRING)_Id)
+AND
+NOT DB_AMP_Plus_Asc_A3_Pardoned(_)
+THEN
+DB_AMP_Plus_Asc_A3_Pardoned(_Id);
+
+// a deviation that is gone frees the token for the next affix
+
+IF
+DB_AMP_Plus_Asc_A3_Pardoned((STRING)_Id)
+AND
+NOT DB_AMP_Plus_AffixDeviation(_Id)
+THEN
+NOT DB_AMP_Plus_Asc_A3_Pardoned(_Id);
+
+// every deviation other than the pardoned one
+
+IF
+DB_AMP_Plus_Asc_State(5)
+AND
+DB_AMP_Plus_Asc_Ascension(3)
+AND
+DB_AMP_Plus_AffixDeviation((STRING)_Id)
+AND
+NOT DB_AMP_Plus_Asc_A3_Pardoned(_Id)
+THEN
+DB_AMP_Plus_Asc_A3_Stray(_Id);
+
+IF
+DB_AMP_Plus_Asc_A3_Stray((STRING)_Id)
+AND
+NOT DB_AMP_Plus_AffixDeviation(_Id)
+THEN
+NOT DB_AMP_Plus_Asc_A3_Stray(_Id);
+
+IF
+DB_AMP_Plus_Asc_A3_Stray((STRING)_Id)
+AND
+DB_AMP_Plus_Asc_A3_Pardoned(_Id)
+THEN
+NOT DB_AMP_Plus_Asc_A3_Stray(_Id);
+
+QRY
+QRY_AMP_Plus_Affix_DeviationOk()
+AND
+NOT DB_AMP_Plus_AffixDeviation(_)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_AMP_Plus_Affix_DeviationOk()
+AND
+DB_AMP_Plus_Asc_State(5)
+AND
+DB_AMP_Plus_Asc_Ascension(3)
+AND
+DB_AMP_Plus_Asc_A3_Pardoned((STRING)_Id)
+AND
+DB_AMP_Plus_AffixDeviation(_Id)
+AND
+NOT DB_AMP_Plus_Asc_A3_Stray(_)
+THEN
+DB_NOOP(1);
+
+EXITSECTION
+
+ENDEXITSECTION

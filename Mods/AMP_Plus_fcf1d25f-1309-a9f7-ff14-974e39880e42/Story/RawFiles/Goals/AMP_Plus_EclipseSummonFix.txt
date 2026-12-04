@@ -46,32 +46,143 @@ THEN
 DB_AMP_Plus_EclipseCopyVer(2);
 DB_AMP_Plus_EclipseCopyRoot((CHARACTERROOT)Hag_Green_Act1Hag_Double_8c85932d-12dd-4046-a694-6534071470a2);
 
+// a carrier that lands on a non-boss body, a summon or a copy root is stripped at once.
+// the boss flag is the only thing the base auto-apply keys on.
+// a copy carries neither the hook-up nor the right to the comeback.
 IF
-StatusApplied((GUIDSTRING)_C, "AMP_ECLIPSE_INFO", _, _)
+StatusApplied((CHARACTER)_C, _Info, _, _)
+AND
+DB_AMP_Plus_EclipseInfoName(_Info)
 AND
 IsCharacter(_C, 1)
 AND
-IsSummon(_C, 1)
+NOT IsBoss(_C, 1)
+AND
+NOT DB_AMP_Plus_Asc_P4_Carrier((CHARACTER)_C)
 THEN
 PROC_AMP_Plus_StripEclipse((CHARACTER)_C);
 
 IF
-StatusApplied((GUIDSTRING)_C, "AMP_ECLIPSE_INFO", _, _)
+StatusApplied((CHARACTER)_C, _Info, _, _)
+AND
+DB_AMP_Plus_EclipseInfoName(_Info)
+AND
+IsCharacter(_C, 1)
+AND
+IsSummon(_C, 1)
+AND
+NOT DB_AMP_Plus_Asc_P4_Carrier((CHARACTER)_C)
+THEN
+PROC_AMP_Plus_StripEclipse((CHARACTER)_C);
+DB_AMP_Plus_EclipseCopyStripped((CHARACTER)_C);
+
+IF
+StatusApplied((CHARACTER)_C, _Info, _, _)
+AND
+DB_AMP_Plus_EclipseInfoName(_Info)
 AND
 IsCharacter(_C, 1)
 AND
 GetTemplate((CHARACTER)_C, _Template)
 AND
 DB_AMP_Plus_EclipseCopyRoot((CHARACTERROOT)_Template)
+AND
+NOT DB_AMP_Plus_Asc_P4_Carrier((CHARACTER)_C)
+THEN
+PROC_AMP_Plus_StripEclipse((CHARACTER)_C);
+DB_AMP_Plus_EclipseCopyStripped((CHARACTER)_C);
+
+// a copy that inherits the carrier with its body never fires the apply event: sweep it once a round
+IF
+LevelGameplayStarted(_, _)
+THEN
+PROC_AMP_Plus_EclipseRepairBosses();
+
+IF
+CombatRoundStarted((GUIDSTRING)_CombatID, _)
+THEN
+PROC_AMP_Plus_EclipseRepairBosses();
+PROC_AMP_Plus_EclipseCopySweep();
+
+PROC
+PROC_AMP_Plus_EclipseCopySweep()
+AND
+DB_Is_InCombat(_C, _)
+AND
+DB_AMP_Plus_EclipseInfoName(_Info)
+AND
+HasActiveStatus(_C, _Info, 1)
+AND
+IsCharacter(_C, 1)
+AND
+NOT IsBoss(_C, 1)
+AND
+NOT DB_AMP_Plus_Asc_P4_Carrier((CHARACTER)_C)
 THEN
 PROC_AMP_Plus_StripEclipse((CHARACTER)_C);
 
-// ethel's doubles are illusions: vanilla gives them her current hit points and removes them
-// on the first hit, so difficulty tiers stay off them
-IF
-DB_HAG_HagLair_Doubles(_Double)
+PROC
+PROC_AMP_Plus_EclipseCopySweep()
+AND
+DB_Is_InCombat(_C, _)
+AND
+DB_AMP_Plus_EclipseInfoName(_Info)
+AND
+HasActiveStatus(_C, _Info, 1)
+AND
+IsCharacter(_C, 1)
+AND
+GetTemplate(_C, _Template)
+AND
+DB_AMP_Plus_EclipseCopyRoot((CHARACTERROOT)_Template)
+AND
+NOT DB_AMP_Plus_Asc_P4_Carrier((CHARACTER)_C)
 THEN
-DB_AMP_Difficulty_Excluded((CHARACTER)_Double);
+PROC_AMP_Plus_StripEclipse((CHARACTER)_C);
+DB_AMP_Plus_EclipseCopyStripped((CHARACTER)_C);
+
+// vanilla marks every hag double with this status, whatever scene spawned it
+PROC
+PROC_AMP_Plus_EclipseCopySweep()
+AND
+DB_Is_InCombat(_C, _)
+AND
+HasActiveStatus(_C, "HAG_DOUBLES", 1)
+AND
+DB_AMP_Plus_EclipseInfoName(_Info)
+AND
+HasActiveStatus(_C, _Info, 1)
+AND
+NOT DB_AMP_Plus_Asc_P4_Carrier((CHARACTER)_C)
+THEN
+PROC_AMP_Plus_StripEclipse((CHARACTER)_C);
+DB_AMP_Plus_EclipseCopyStripped((CHARACTER)_C);
+
+// stale copy marks must not disable the carrier on a genuine boss
+PROC
+PROC_AMP_Plus_EclipseRepairBosses()
+AND
+DB_AMP_Plus_EclipseCopyStripped((CHARACTER)_C)
+AND
+QRY_AMP_Plus_EclipseRealBoss(_C)
+THEN
+NOT DB_AMP_Plus_EclipseCopyStripped(_C);
+PROC_AMP_Plus_EclipseHostilityReconcile();
+
+QRY
+QRY_AMP_Plus_EclipseRealBoss((CHARACTER)_C)
+AND
+IsBoss(_C, 1)
+AND
+IsSummon(_C, 0)
+AND
+HasActiveStatus(_C, "HAG_DOUBLES", 0)
+AND
+GetTemplate(_C, _Template)
+AND
+NOT DB_AMP_Plus_EclipseCopyRoot((CHARACTERROOT)_Template)
+THEN
+DB_NOOP(1);
 
 EXITSECTION
 ENDEXITSECTION

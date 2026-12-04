@@ -96,7 +96,7 @@ PROC_AMP_Pyre_ApplyGradeOne(_Char, _G);
 
 // point accrual (markers from tracker passives + kill events)
 
-// enemy took damage: +2 (tempo: damage now weighs as much as a cc landing)
+// enemy took damage: +1
 IF
 StatusApplied((CHARACTER)_Char, "AMP_PYRE_MARK_DMG", _, _)
 AND
@@ -106,9 +106,9 @@ DB_AMP_Pyre_BossCombat(_CombatID)
 AND
 QRY_AMP_Pyre_Active()
 THEN
-PROC_AMP_Pyre_AddPoints(_CombatID, 2);
+PROC_AMP_Pyre_AddPoints(_CombatID, 1);
 
-// acid/radiant taken: -6 (net -4 with the +2 damage tick; plus the per-round douse-kick)
+// acid/radiant taken: -6 (net -5 with the damage tick)
 IF
 StatusApplied((CHARACTER)_Char, "AMP_PYRE_MARK_DOUSE", _, _)
 AND
@@ -155,7 +155,7 @@ QRY_AMP_Pyre_Active()
 THEN
 PROC_AMP_Pyre_AddPoints(_CombatID, 2);
 
-// enemy healed: -24 flat (healing an enemy hard-douses the fire; 3x the old dock)
+// enemy healed: -8 flat (a small dock would be outpaced by the +1 dmg ticks)
 IF
 StatusApplied((CHARACTER)_Char, "AMP_PYRE_MARK_HEAL", _, _)
 AND
@@ -165,7 +165,7 @@ DB_AMP_Pyre_BossCombat(_CombatID)
 AND
 QRY_AMP_Pyre_Active()
 THEN
-PROC_AMP_Pyre_AddPoints(_CombatID, -24);
+PROC_AMP_Pyre_AddPoints(_CombatID, -8);
 
 // enemy failed a con save: -1
 IF
@@ -238,9 +238,8 @@ DB_AMP_Pyre_DeathRecomputed(_CombatID)
 THEN
 NOT DB_AMP_Pyre_DeathRecomputed(_CombatID);
 
-// round tick: keep 60% of points then grade once. grade only moves here, so the
-// fire steps once per round. slow down and the decay outruns accrual -> it cools,
-// but slower now (was halve/50%) so the hell lingers longer between turns.
+// round tick: halve points then grade once. grade only moves here, so the fire
+// steps once per round. slow down and the halving outruns accrual -> it cools.
 IF
 CombatRoundStarted((GUIDSTRING)_CombatID, (INTEGER)_Round)
 AND
@@ -255,9 +254,7 @@ PROC_AMP_Pyre_RoundTick(_CombatID, _N);
 PROC
 PROC_AMP_Pyre_RoundTick((GUIDSTRING)_CombatID, (INTEGER)_N)
 AND
-IntegerProduct(_N, 3, (INTEGER)_X)
-AND
-IntegerDivide(_X, 5, (INTEGER)_Kept)
+IntegerDivide(_N, 2, (INTEGER)_Kept)
 THEN
 PROC_AMP_Pyre_Write(_CombatID, _Kept);
 PROC_AMP_Pyre_Recompute(_CombatID, _Kept);

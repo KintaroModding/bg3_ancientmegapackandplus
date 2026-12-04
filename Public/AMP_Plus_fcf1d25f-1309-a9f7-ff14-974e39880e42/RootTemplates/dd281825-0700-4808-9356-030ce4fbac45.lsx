@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<save>
+	<version major="4" minor="0" revision="6" build="49" lslib_meta="v1,bswap_guids" />
+	<region id="Templates">
+		<node id="Templates">
+			<children>
+				<node id="GameObjects">
+					<attribute id="MapKey" type="FixedString" value="dd281825-0700-4808-9356-030ce4fbac45" />
+					<attribute id="DisplayName" type="TranslatedString" handle="hb42a2119g3cfdg46bdga1c2g362c50636f3d" version="1" />
+					<attribute id="Description" type="TranslatedString" handle="h72989790g0275g4405g9b1bga8ba4bce473d" version="1" />
+					<attribute id="Icon" type="FixedString" value="arc_Maul_l" />
+					<attribute id="Name" type="LSString" value="WPN_Maul_l" />
+					<attribute id="Stats" type="FixedString" value="WPN_Maul_l" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="owner" type="FixedString" value="" />
+					<attribute id="ParentTemplateId" type="FixedString" value="5487ceb4-b009-46ae-8ed6-cd3baaf0a18d" />
+					<attribute id="VisualTemplate" type="FixedString" value="dc9e56ba-be07-bb41-7ded-435a68b0c4d2" />
+					<children>
+						<node id="StatusList">
+							<children>
+								<node id="Status">
+									<attribute id="Object" type="FixedString" value="MAG_WEAPON1_VFX" />
+								</node>
+								<node id="Status">
+									<attribute id="Object" type="FixedString" value="MAG_WEAPON126_VFX" />
+								</node>
+							</children>
+						</node>
+					</children>
+				</node>
+			</children>
+		</node>
+	</region>
+</save>

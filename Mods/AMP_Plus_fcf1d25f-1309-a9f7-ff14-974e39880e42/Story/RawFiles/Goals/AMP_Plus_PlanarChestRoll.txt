@@ -12,14 +12,14 @@ KBSECTION
 IF
 LevelGameplayStarted(_, _)
 AND
-NOT DB_AMP_Plus_PChest_Ver(6)
+NOT DB_AMP_Plus_PChest_Ver(10)
 THEN
 PROC_AMP_Plus_PChest_Reseed();
 
 IF
 SavegameLoaded()
 AND
-NOT DB_AMP_Plus_PChest_Ver(6)
+NOT DB_AMP_Plus_PChest_Ver(10)
 THEN
 PROC_AMP_Plus_PChest_Reseed();
 
@@ -42,7 +42,6 @@ PROC_AMP_Plus_PChest_DrainPresenceMin();
 PROC_AMP_Plus_PChest_DrainLvlBand();
 PROC_AMP_Plus_PChest_DrainQty();
 PROC_AMP_Plus_PChest_DrainFortuneOdds();
-PROC_AMP_Plus_PChest_DrainFortuneRegion();
 PROC_AMP_Plus_PChest_DrainArch();
 PROC_AMP_Plus_PChest_DrainAQty();
 PROC_AMP_Plus_PChest_DrainABump();
@@ -177,14 +176,6 @@ NOT DB_AMP_Plus_PChest_FortuneOdds(_Lo, _Hi, _F);
 PROC_AMP_Plus_PChest_DrainFortuneOdds();
 
 PROC
-PROC_AMP_Plus_PChest_DrainFortuneRegion()
-AND
-DB_AMP_Plus_PChest_FortuneRegion((STRING)_R)
-THEN
-NOT DB_AMP_Plus_PChest_FortuneRegion(_R);
-PROC_AMP_Plus_PChest_DrainFortuneRegion();
-
-PROC
 PROC_AMP_Plus_PChest_DrainArch()
 AND
 DB_AMP_Plus_PChest_Arch((STRING)_Set, (STRING)_F, (STRING)_G, (INTEGER)_Lo, (INTEGER)_Hi, (STRING)_A)
@@ -214,115 +205,148 @@ PROC_AMP_Plus_PChest_DrainABump();
 PROC
 PROC_AMP_Plus_PChest_Seed()
 THEN
-DB_AMP_Plus_PChest_Ver(6);
-DB_AMP_Plus_PChest_FortuneOdds(0, 20, "LUCKY");
-DB_AMP_Plus_PChest_FortuneOdds(20, 80, "EVEN");
-DB_AMP_Plus_PChest_FortuneOdds(80, 100, "UNLUCKY");
-DB_AMP_Plus_PChest_FortuneRegion("WLD_Main_A");
-DB_AMP_Plus_PChest_FortuneRegion("SCL_Main_A");
-DB_AMP_Plus_PChest_FortuneRegion("BGO_Main_A");
-DB_AMP_Plus_PChest_FortuneRegion("CTY_Main_A");
-DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "LOW", 0, 150, "TAUNT");
-DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "LOW", 150, 500, "COMMON");
-DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "LOW", 500, 650, "CAPS");
-DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "LOW", 650, 800, "SHARDS");
-DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "LOW", 800, 920, "ARMORY");
-DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "LOW", 920, 975, "COINS");
-DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "LOW", 975, 995, "TREASURE");
+DB_AMP_Plus_PChest_Ver(10);
+DB_AMP_Plus_PChest_FortuneOdds(0, 90, "EVEN");
+DB_AMP_Plus_PChest_FortuneOdds(90, 97, "UNLUCKY");
+DB_AMP_Plus_PChest_FortuneOdds(97, 100, "LUCKY");
+DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "LOW", 0, 50, "TAUNT");
+DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "LOW", 50, 450, "LEAN");
+DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "LOW", 450, 650, "COMMON");
+DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "LOW", 650, 770, "CAPS");
+DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "LOW", 770, 900, "SHARDS");
+DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "LOW", 900, 960, "ARMORY");
+DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "LOW", 960, 985, "COINS");
+DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "LOW", 985, 995, "TREASURE");
 DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "LOW", 995, 1000, "LEGEND");
-DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "HIGH", 0, 150, "TAUNT");
-DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "HIGH", 150, 500, "COMMON");
-DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "HIGH", 500, 680, "CAPS");
-DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "HIGH", 680, 860, "SHARDS");
-DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "HIGH", 860, 920, "ARMORY");
-DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "HIGH", 920, 975, "COINS");
-DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "HIGH", 975, 995, "TREASURE");
-DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "HIGH", 995, 1000, "LEGEND");
-DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "LOW", 0, 50, "TAUNT");
-DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "LOW", 50, 300, "COMMON");
-DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "LOW", 300, 500, "CAPS");
-DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "LOW", 500, 700, "SHARDS");
-DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "LOW", 700, 840, "ARMORY");
-DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "LOW", 840, 950, "COINS");
-DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "LOW", 950, 990, "TREASURE");
-DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "LOW", 990, 1000, "LEGEND");
-DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "HIGH", 0, 50, "TAUNT");
-DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "HIGH", 50, 300, "COMMON");
-DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "HIGH", 300, 530, "CAPS");
-DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "HIGH", 530, 760, "SHARDS");
-DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "HIGH", 760, 840, "ARMORY");
-DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "HIGH", 840, 950, "COINS");
-DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "HIGH", 950, 990, "TREASURE");
-DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "HIGH", 990, 1000, "LEGEND");
-DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "LOW", 0, 480, "TAUNT");
-DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "LOW", 480, 780, "COMMON");
-DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "LOW", 780, 860, "CAPS");
-DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "LOW", 860, 930, "SHARDS");
-DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "LOW", 930, 980, "ARMORY");
-DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "LOW", 980, 995, "COINS");
-DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "LOW", 995, 999, "TREASURE");
-DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "LOW", 999, 1000, "LEGEND");
-DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "HIGH", 0, 480, "TAUNT");
-DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "HIGH", 480, 780, "COMMON");
-DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "HIGH", 780, 875, "CAPS");
-DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "HIGH", 875, 960, "SHARDS");
-DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "HIGH", 960, 980, "ARMORY");
-DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "HIGH", 980, 995, "COINS");
-DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "HIGH", 995, 999, "TREASURE");
-DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "HIGH", 999, 1000, "LEGEND");
-DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "LOW", 0, 250, "TAUNT");
-DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "LOW", 250, 400, "COMMON");
-DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "LOW", 400, 570, "CAPS");
-DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "LOW", 570, 750, "SHARDS");
-DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "LOW", 750, 870, "ARMORY");
-DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "LOW", 870, 960, "COINS");
-DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "LOW", 960, 990, "TREASURE");
-DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "LOW", 990, 1000, "LEGEND");
-DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "HIGH", 0, 250, "TAUNT");
-DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "HIGH", 250, 400, "COMMON");
-DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "HIGH", 400, 600, "CAPS");
-DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "HIGH", 600, 810, "SHARDS");
-DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "HIGH", 810, 870, "ARMORY");
-DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "HIGH", 870, 960, "COINS");
-DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "HIGH", 960, 990, "TREASURE");
-DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "HIGH", 990, 1000, "LEGEND");
-DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "LOW", 0, 100, "TAUNT");
-DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "LOW", 100, 220, "COMMON");
-DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "LOW", 220, 430, "CAPS");
-DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "LOW", 430, 650, "SHARDS");
-DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "LOW", 650, 800, "ARMORY");
-DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "LOW", 800, 940, "COINS");
-DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "LOW", 940, 985, "TREASURE");
+DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "HIGH", 0, 50, "TAUNT");
+DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "HIGH", 50, 450, "LEAN");
+DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "HIGH", 450, 650, "COMMON");
+DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "HIGH", 650, 790, "CAPS");
+DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "HIGH", 790, 940, "SHARDS");
+DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "HIGH", 940, 970, "ARMORY");
+DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "HIGH", 970, 990, "COINS");
+DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "HIGH", 990, 997, "TREASURE");
+DB_AMP_Plus_PChest_Arch("NORMAL", "EVEN", "HIGH", 997, 1000, "LEGEND");
+DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "LOW", 0, 20, "TAUNT");
+DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "LOW", 20, 370, "LEAN");
+DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "LOW", 370, 610, "COMMON");
+DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "LOW", 610, 770, "CAPS");
+DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "LOW", 770, 900, "SHARDS");
+DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "LOW", 900, 960, "ARMORY");
+DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "LOW", 960, 985, "COINS");
+DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "LOW", 985, 995, "TREASURE");
+DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "LOW", 995, 1000, "LEGEND");
+DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "HIGH", 0, 20, "TAUNT");
+DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "HIGH", 20, 370, "LEAN");
+DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "HIGH", 370, 610, "COMMON");
+DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "HIGH", 610, 780, "CAPS");
+DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "HIGH", 780, 930, "SHARDS");
+DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "HIGH", 930, 970, "ARMORY");
+DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "HIGH", 970, 990, "COINS");
+DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "HIGH", 990, 997, "TREASURE");
+DB_AMP_Plus_PChest_Arch("NORMAL", "LUCKY", "HIGH", 997, 1000, "LEGEND");
+DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "LOW", 0, 120, "TAUNT");
+DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "LOW", 120, 540, "LEAN");
+DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "LOW", 540, 720, "COMMON");
+DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "LOW", 720, 810, "CAPS");
+DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "LOW", 810, 970, "SHARDS");
+DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "LOW", 970, 990, "ARMORY");
+DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "LOW", 990, 995, "COINS");
+DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "LOW", 995, 998, "TREASURE");
+DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "LOW", 998, 1000, "LEGEND");
+DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "HIGH", 0, 120, "TAUNT");
+DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "HIGH", 120, 540, "LEAN");
+DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "HIGH", 540, 720, "COMMON");
+DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "HIGH", 720, 815, "CAPS");
+DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "HIGH", 815, 975, "SHARDS");
+DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "HIGH", 975, 990, "ARMORY");
+DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "HIGH", 990, 995, "COINS");
+DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "HIGH", 995, 998, "TREASURE");
+DB_AMP_Plus_PChest_Arch("NORMAL", "UNLUCKY", "HIGH", 998, 1000, "LEGEND");
+// hard mode without the ascension has no legendary chest: its weight goes to the armory and the treasure
+DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "LOW", 0, 30, "TAUNT");
+DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "LOW", 30, 480, "LEAN");
+DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "LOW", 480, 560, "COMMON");
+DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "LOW", 560, 640, "CAPS");
+DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "LOW", 640, 790, "SHARDS");
+DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "LOW", 790, 850, "ARMORY");
+DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "LOW", 850, 950, "COINS");
+DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "LOW", 950, 1000, "TREASURE");
+DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "LOW", 1000, 1000, "LEGEND");
+DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "HIGH", 0, 30, "TAUNT");
+DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "HIGH", 30, 480, "LEAN");
+DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "HIGH", 480, 560, "COMMON");
+DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "HIGH", 560, 650, "CAPS");
+DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "HIGH", 650, 810, "SHARDS");
+DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "HIGH", 810, 850, "ARMORY");
+DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "HIGH", 850, 950, "COINS");
+DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "HIGH", 950, 1000, "TREASURE");
+DB_AMP_Plus_PChest_Arch("HARD", "EVEN", "HIGH", 1000, 1000, "LEGEND");
+DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "LOW", 0, 10, "TAUNT");
+DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "LOW", 10, 410, "LEAN");
+DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "LOW", 410, 530, "COMMON");
+DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "LOW", 530, 690, "CAPS");
+DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "LOW", 690, 830, "SHARDS");
+DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "LOW", 830, 880, "ARMORY");
+DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "LOW", 880, 960, "COINS");
+DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "LOW", 960, 985, "TREASURE");
 DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "LOW", 985, 1000, "LEGEND");
-DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "HIGH", 0, 100, "TAUNT");
-DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "HIGH", 100, 220, "COMMON");
-DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "HIGH", 220, 460, "CAPS");
-DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "HIGH", 460, 710, "SHARDS");
-DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "HIGH", 710, 800, "ARMORY");
-DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "HIGH", 800, 940, "COINS");
-DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "HIGH", 940, 985, "TREASURE");
+DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "HIGH", 0, 10, "TAUNT");
+DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "HIGH", 10, 390, "LEAN");
+DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "HIGH", 390, 510, "COMMON");
+DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "HIGH", 510, 690, "CAPS");
+DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "HIGH", 690, 850, "SHARDS");
+DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "HIGH", 850, 890, "ARMORY");
+DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "HIGH", 890, 970, "COINS");
+DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "HIGH", 970, 985, "TREASURE");
 DB_AMP_Plus_PChest_Arch("HARD", "LUCKY", "HIGH", 985, 1000, "LEGEND");
-DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "LOW", 0, 550, "TAUNT");
-DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "LOW", 550, 700, "COMMON");
-DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "LOW", 700, 800, "CAPS");
-DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "LOW", 800, 900, "SHARDS");
-DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "LOW", 900, 950, "ARMORY");
-DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "LOW", 950, 985, "COINS");
-DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "LOW", 985, 997, "TREASURE");
-DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "LOW", 997, 1000, "LEGEND");
-DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "HIGH", 0, 550, "TAUNT");
-DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "HIGH", 550, 700, "COMMON");
-DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "HIGH", 700, 815, "CAPS");
-DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "HIGH", 815, 930, "SHARDS");
-DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "HIGH", 930, 950, "ARMORY");
-DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "HIGH", 950, 985, "COINS");
-DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "HIGH", 985, 997, "TREASURE");
-DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "HIGH", 997, 1000, "LEGEND");
+DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "LOW", 0, 100, "TAUNT");
+DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "LOW", 100, 550, "LEAN");
+DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "LOW", 550, 650, "COMMON");
+DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "LOW", 650, 730, "CAPS");
+DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "LOW", 730, 930, "SHARDS");
+DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "LOW", 930, 960, "ARMORY");
+DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "LOW", 960, 985, "COINS");
+DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "LOW", 985, 1000, "TREASURE");
+DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "LOW", 1000, 1000, "LEGEND");
+DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "HIGH", 0, 100, "TAUNT");
+DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "HIGH", 100, 550, "LEAN");
+DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "HIGH", 550, 650, "COMMON");
+DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "HIGH", 650, 740, "CAPS");
+DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "HIGH", 740, 950, "SHARDS");
+DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "HIGH", 950, 970, "ARMORY");
+DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "HIGH", 970, 990, "COINS");
+DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "HIGH", 990, 1000, "TREASURE");
+DB_AMP_Plus_PChest_Arch("HARD", "UNLUCKY", "HIGH", 1000, 1000, "LEGEND");
+DB_AMP_Plus_PChest_Arch("GREEDY", "LUCKY", "LOW", 0, 10, "TAUNT");
+DB_AMP_Plus_PChest_Arch("GREEDY", "LUCKY", "LOW", 10, 410, "LEAN");
+DB_AMP_Plus_PChest_Arch("GREEDY", "LUCKY", "LOW", 410, 430, "COMMON");
+DB_AMP_Plus_PChest_Arch("GREEDY", "LUCKY", "LOW", 430, 590, "CAPS");
+DB_AMP_Plus_PChest_Arch("GREEDY", "LUCKY", "LOW", 590, 730, "SHARDS");
+DB_AMP_Plus_PChest_Arch("GREEDY", "LUCKY", "LOW", 730, 860, "ARMORY");
+DB_AMP_Plus_PChest_Arch("GREEDY", "LUCKY", "LOW", 860, 940, "COINS");
+DB_AMP_Plus_PChest_Arch("GREEDY", "LUCKY", "LOW", 940, 995, "TREASURE");
+DB_AMP_Plus_PChest_Arch("GREEDY", "LUCKY", "LOW", 995, 1000, "LEGEND");
+DB_AMP_Plus_PChest_Arch("GREEDY", "LUCKY", "HIGH", 0, 10, "TAUNT");
+DB_AMP_Plus_PChest_Arch("GREEDY", "LUCKY", "HIGH", 10, 390, "LEAN");
+DB_AMP_Plus_PChest_Arch("GREEDY", "LUCKY", "HIGH", 390, 410, "COMMON");
+DB_AMP_Plus_PChest_Arch("GREEDY", "LUCKY", "HIGH", 410, 590, "CAPS");
+DB_AMP_Plus_PChest_Arch("GREEDY", "LUCKY", "HIGH", 590, 750, "SHARDS");
+DB_AMP_Plus_PChest_Arch("GREEDY", "LUCKY", "HIGH", 750, 870, "ARMORY");
+DB_AMP_Plus_PChest_Arch("GREEDY", "LUCKY", "HIGH", 870, 950, "COINS");
+DB_AMP_Plus_PChest_Arch("GREEDY", "LUCKY", "HIGH", 950, 995, "TREASURE");
+DB_AMP_Plus_PChest_Arch("GREEDY", "LUCKY", "HIGH", 995, 1000, "LEGEND");
 DB_AMP_Plus_PChest_AQty("TAUNT", "CAP", 0, 100, 1);
 DB_AMP_Plus_PChest_AQty("TAUNT", "ITEM", 0, 55, 0);
 DB_AMP_Plus_PChest_AQty("TAUNT", "ITEM", 55, 100, 1);
 DB_AMP_Plus_PChest_AQty("TAUNT", "SHARD", 0, 45, 0);
 DB_AMP_Plus_PChest_AQty("TAUNT", "SHARD", 45, 100, 1);
+DB_AMP_Plus_PChest_AQty("LEAN", "CAP", 0, 60, 2);
+DB_AMP_Plus_PChest_AQty("LEAN", "CAP", 60, 100, 3);
+DB_AMP_Plus_PChest_AQty("LEAN", "SHARD", 0, 30, 0);
+DB_AMP_Plus_PChest_AQty("LEAN", "SHARD", 30, 100, 1);
+DB_AMP_Plus_PChest_AQty("LEAN", "ITEM", 0, 85, 0);
+DB_AMP_Plus_PChest_AQty("LEAN", "ITEM", 85, 100, 1);
 DB_AMP_Plus_PChest_AQty("COMMON", "ITEM", 0, 30, 1);
 DB_AMP_Plus_PChest_AQty("COMMON", "ITEM", 30, 75, 2);
 DB_AMP_Plus_PChest_AQty("COMMON", "ITEM", 75, 100, 3);
@@ -808,6 +832,66 @@ THEN
 NOT DB_AMP_Plus_PChest_PoolNow(_Pool);
 DB_AMP_Plus_PChest_PoolNow(_Ceil);
 
+// hard mode keeps the legendary shelves out of the first act: 3 without the ascension, 4 with it
+
+PROC
+PROC_AMP_Plus_PChest_PoolCalc()
+AND
+DB_AMP_GameMode("HARD")
+AND
+NOT DB_AMP_Plus_Asc_State(5)
+AND
+DB_AMP_AvgPartyLevel((INTEGER)_L)
+AND
+_L < 11
+AND
+DB_AMP_Plus_PChest_PoolNow((INTEGER)_Pool)
+AND
+_Pool > 3
+THEN
+NOT DB_AMP_Plus_PChest_PoolNow(_Pool);
+DB_AMP_Plus_PChest_PoolNow(3);
+
+PROC
+PROC_AMP_Plus_PChest_PoolCalc()
+AND
+DB_AMP_GameMode("HARD")
+AND
+DB_AMP_Plus_Asc_State(5)
+AND
+NOT DB_AMP_Plus_Asc_Ascension(1)
+AND
+DB_AMP_AvgPartyLevel((INTEGER)_L)
+AND
+_L < 11
+AND
+DB_AMP_Plus_PChest_PoolNow((INTEGER)_Pool)
+AND
+_Pool > 3
+THEN
+NOT DB_AMP_Plus_PChest_PoolNow(_Pool);
+DB_AMP_Plus_PChest_PoolNow(3);
+
+PROC
+PROC_AMP_Plus_PChest_PoolCalc()
+AND
+DB_AMP_GameMode("HARD")
+AND
+DB_AMP_Plus_Asc_State(5)
+AND
+DB_AMP_Plus_Asc_Ascension(1)
+AND
+DB_AMP_AvgPartyLevel((INTEGER)_L)
+AND
+_L < 11
+AND
+DB_AMP_Plus_PChest_PoolNow((INTEGER)_Pool)
+AND
+_Pool > 4
+THEN
+NOT DB_AMP_Plus_PChest_PoolNow(_Pool);
+DB_AMP_Plus_PChest_PoolNow(4);
+
 // weighs items and shards with the gear score's tables and cache, per-character figures untouched
 
 PROC
@@ -890,36 +974,23 @@ AND
 DB_AMP_Plus_PChest_PoolNow((INTEGER)_Pool)
 THEN
 PROC_AMP_Plus_PChest_Fortune(_Chest);
-PROC_AMP_Plus_PChest_PickArch(_Chest, _Pool);
+DB_AMP_Plus_PChest_FortuneChest(_Chest, _Pool);
+PROC_AMP_Plus_PChest_PickArch((ITEM)_Chest);
+
+// the fortune is rolled per chest and kept with the chest until its arch is picked,
+// so a pick never reads a previous chest's roll and two chests opened together keep separate rolls
 
 PROC
 PROC_AMP_Plus_PChest_Fortune((ITEM)_Chest)
 AND
-GetRegion(_Chest, (STRING)_Region)
-AND
-DB_AMP_Plus_PChest_FortuneRegion(_Region)
-AND
-NOT DB_AMP_Plus_PChest_FortuneRolled(_Region)
+NOT DB_AMP_Plus_PChest_Fortune(_Chest, _)
 THEN
-DB_AMP_Plus_PChest_FortuneRolled(_Region);
-PROC_AMP_Plus_PChest_FortuneRoll();
+PROC_AMP_Plus_PChest_FortuneRoll(_Chest);
 
 PROC
-PROC_AMP_Plus_PChest_Fortune((ITEM)_Chest)
+PROC_AMP_Plus_PChest_FortuneRoll((ITEM)_Chest)
 AND
-NOT DB_AMP_Plus_PChest_Fortune(_)
-THEN
-PROC_AMP_Plus_PChest_FortuneRoll();
-
-PROC
-PROC_AMP_Plus_PChest_FortuneRoll()
-AND
-DB_AMP_Plus_PChest_Fortune((STRING)_Old)
-THEN
-NOT DB_AMP_Plus_PChest_Fortune(_Old);
-
-PROC
-PROC_AMP_Plus_PChest_FortuneRoll()
+NOT DB_AMP_Plus_PChest_Fortune(_Chest, _)
 AND
 Random(100, (INTEGER)_R)
 AND
@@ -929,24 +1000,91 @@ _R >= _Lo
 AND
 _R < _Hi
 THEN
-DB_AMP_Plus_PChest_Fortune(_F);
+DB_AMP_Plus_PChest_Fortune(_Chest, _F);
+
+// hard mode without the ascension steps a lucky roll down one; the ascension always rolls its own set
 
 PROC
-PROC_AMP_Plus_PChest_PickArch((ITEM)_Chest, (INTEGER)_Pool)
+PROC_AMP_Plus_PChest_PickArch((ITEM)_Chest)
+AND
+DB_AMP_Plus_PChest_Fortune(_Chest, (STRING)_F)
+AND
+DB_AMP_Plus_PChest_FortuneChest(_Chest, (INTEGER)_Pool)
 AND
 DB_AMP_GameMode("HARD")
 AND
-DB_AMP_Plus_PChest_Fortune((STRING)_F)
+DB_AMP_Plus_Asc_State(5)
+AND
+DB_AMP_Plus_Asc_Ascension(1)
 THEN
-PROC_AMP_Plus_PChest_PickArchIn(_Chest, _Pool, "HARD", _F);
+NOT DB_AMP_Plus_PChest_Fortune(_Chest, _F);
+NOT DB_AMP_Plus_PChest_FortuneChest(_Chest, _Pool);
+PROC_AMP_Plus_PChest_PickArchIn(_Chest, _Pool, "GREEDY", "LUCKY");
 
 PROC
-PROC_AMP_Plus_PChest_PickArch((ITEM)_Chest, (INTEGER)_Pool)
+PROC_AMP_Plus_PChest_PickArch((ITEM)_Chest)
+AND
+DB_AMP_Plus_PChest_Fortune(_Chest, (STRING)_F)
+AND
+DB_AMP_Plus_PChest_FortuneChest(_Chest, (INTEGER)_Pool)
+AND
+DB_AMP_GameMode("HARD")
+AND
+NOT DB_AMP_Plus_Asc_State(5)
+THEN
+NOT DB_AMP_Plus_PChest_Fortune(_Chest, _F);
+NOT DB_AMP_Plus_PChest_FortuneChest(_Chest, _Pool);
+PROC_AMP_Plus_PChest_ShiftFortune(_Chest, _Pool, _F);
+
+PROC
+PROC_AMP_Plus_PChest_PickArch((ITEM)_Chest)
+AND
+DB_AMP_Plus_PChest_Fortune(_Chest, (STRING)_F)
+AND
+DB_AMP_Plus_PChest_FortuneChest(_Chest, (INTEGER)_Pool)
+AND
+DB_AMP_GameMode("HARD")
+AND
+DB_AMP_Plus_Asc_State(5)
+AND
+NOT DB_AMP_Plus_Asc_Ascension(1)
+THEN
+NOT DB_AMP_Plus_PChest_Fortune(_Chest, _F);
+NOT DB_AMP_Plus_PChest_FortuneChest(_Chest, _Pool);
+PROC_AMP_Plus_PChest_ShiftFortune(_Chest, _Pool, _F);
+
+PROC
+PROC_AMP_Plus_PChest_ShiftFortune((ITEM)_Chest, (INTEGER)_Pool, (STRING)_F)
+AND
+_F == "LUCKY"
+THEN
+PROC_AMP_Plus_PChest_PickArchIn(_Chest, _Pool, "HARD", "EVEN");
+
+PROC
+PROC_AMP_Plus_PChest_ShiftFortune((ITEM)_Chest, (INTEGER)_Pool, (STRING)_F)
+AND
+_F == "EVEN"
+THEN
+PROC_AMP_Plus_PChest_PickArchIn(_Chest, _Pool, "HARD", "UNLUCKY");
+
+PROC
+PROC_AMP_Plus_PChest_ShiftFortune((ITEM)_Chest, (INTEGER)_Pool, (STRING)_F)
+AND
+_F == "UNLUCKY"
+THEN
+PROC_AMP_Plus_PChest_PickArchIn(_Chest, _Pool, "HARD", "UNLUCKY");
+
+PROC
+PROC_AMP_Plus_PChest_PickArch((ITEM)_Chest)
+AND
+DB_AMP_Plus_PChest_Fortune(_Chest, (STRING)_F)
+AND
+DB_AMP_Plus_PChest_FortuneChest(_Chest, (INTEGER)_Pool)
 AND
 NOT DB_AMP_GameMode("HARD")
-AND
-DB_AMP_Plus_PChest_Fortune((STRING)_F)
 THEN
+NOT DB_AMP_Plus_PChest_Fortune(_Chest, _F);
+NOT DB_AMP_Plus_PChest_FortuneChest(_Chest, _Pool);
 PROC_AMP_Plus_PChest_PickArchIn(_Chest, _Pool, "NORMAL", _F);
 
 PROC
@@ -976,12 +1114,53 @@ _R < _Hi
 THEN
 PROC_AMP_Plus_PChest_OpenArch(_Chest, _Pool, _A);
 
+// the legendary chest keeps its own pool for the ascension; hard mode without it opens the current pool
+
 PROC
 PROC_AMP_Plus_PChest_OpenArch((ITEM)_Chest, (INTEGER)_Pool, (STRING)_A)
 AND
 _A == "LEGEND"
+AND
+DB_AMP_GameMode("HARD")
+AND
+DB_AMP_Plus_Asc_State(5)
+AND
+DB_AMP_Plus_Asc_Ascension(1)
 THEN
 PROC_AMP_Plus_PChest_Contents(_Chest, 7, _A);
+
+PROC
+PROC_AMP_Plus_PChest_OpenArch((ITEM)_Chest, (INTEGER)_Pool, (STRING)_A)
+AND
+_A == "LEGEND"
+AND
+NOT DB_AMP_GameMode("HARD")
+THEN
+PROC_AMP_Plus_PChest_Contents(_Chest, 7, _A);
+
+PROC
+PROC_AMP_Plus_PChest_OpenArch((ITEM)_Chest, (INTEGER)_Pool, (STRING)_A)
+AND
+_A == "LEGEND"
+AND
+DB_AMP_GameMode("HARD")
+AND
+NOT DB_AMP_Plus_Asc_State(5)
+THEN
+PROC_AMP_Plus_PChest_Contents(_Chest, _Pool, _A);
+
+PROC
+PROC_AMP_Plus_PChest_OpenArch((ITEM)_Chest, (INTEGER)_Pool, (STRING)_A)
+AND
+_A == "LEGEND"
+AND
+DB_AMP_GameMode("HARD")
+AND
+DB_AMP_Plus_Asc_State(5)
+AND
+NOT DB_AMP_Plus_Asc_Ascension(1)
+THEN
+PROC_AMP_Plus_PChest_Contents(_Chest, _Pool, _A);
 
 PROC
 PROC_AMP_Plus_PChest_OpenArch((ITEM)_Chest, (INTEGER)_Pool, (STRING)_A)

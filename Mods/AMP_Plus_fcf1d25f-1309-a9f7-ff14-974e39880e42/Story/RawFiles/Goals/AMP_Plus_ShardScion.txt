@@ -14,7 +14,7 @@ THEN
 PROC_AMP_Plus_ShardScion_Check(_Char);
 
 // alone is assumed, any teammate retracts it, so rule order matters
-// whole team counts, a companion in camp is still in DB_PartOfTheTeam
+// DB_PartOfTheTeam also holds camp staff such as Withers, so only origin companions count
 
 PROC
 PROC_AMP_Plus_ShardScion_Check((CHARACTER)_Char)
@@ -36,6 +36,8 @@ PROC
 PROC_AMP_Plus_ShardScion_Check((CHARACTER)_Char)
 AND
 DB_PartOfTheTeam((CHARACTER)_Other)
+AND
+DB_Origins((CHARACTER)_Other)
 AND
 _Other != _Char
 AND

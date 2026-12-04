@@ -22,7 +22,7 @@ AND
 NOT DB_AMP_Plus_UltraInstinct(_Mob)
 THEN
 DB_AMP_Plus_UltraInstinct(_Mob);
-ApplyStatus(_Mob, "AMP_BATTLE_INSTINCT", 6.0, 1, NULL_00000000-0000-0000-0000-000000000000);
+ApplyStatus(_Mob, "AMP_BATTLE_INSTINCT", 12.0, 1, NULL_00000000-0000-0000-0000-000000000000);
 
 // base list stops at tier 4, a boss climbing to tier 5 must not lose its instinct
 

@@ -5,12 +5,6 @@ type "PassiveData"
 using "MAG_Armour_C_4_GraveTouch"
 data "Boosts" "IF(HasHPPercentageLessThan(51, context.Target) and IsNecroNuke()):CriticalHit(AttackRoll,Success,Always)"
 
-new entry "ARMOUR_C_14_EVOCRIT"
-type "StatusData"
-data "StatusType" "BOOST"
-using "ARMOUR_C_14_EVOCRIT"
-data "Boosts" "IF(IsSpellAttack() and IsSpellSchool(SpellSchool.Evocation)):CriticalHit(AttackRoll,Success,Always)"
-
 new entry "MAG_Armour_G_64_4_FrozenCrit"
 type "PassiveData"
 using "MAG_Armour_G_64_4_FrozenCrit"

@@ -1,13 +1,27 @@
-// restated on the concentration form so the immunity does not depend on inheritance across mods
+// Undead package without a body swap: buffs only, hence StatusType BOOST.
+// Both entries are written out in full so neither depends on inheritance across mods.
 
 new entry "AMP_NECROMANCER_UNDEAD_FORM"
 type "StatusData"
-data "StatusType" "POLYMORPHED"
-using "AMP_NECROMANCER_UNDEAD_FORM"
+data "StatusType" "BOOST"
+data "DisplayName" "h06d2405fg3028g4e1bg8070g830ef1799452;1"
+data "Description" "h3a75c51ag1db9g42f0g8345gdd6aeb7cb8b2;1"
+data "DescriptionParams" "DealDamage(,Poison);DealDamage(,Necrotic);"
+data "Icon" "AMP_NECROMANCER_UNDEAD_FORM"
+data "FormatColor" "Rogue"
 data "Boosts" "Resistance(Poison,Immune);Resistance(Necrotic,Resistant);StatusImmunity(SG_Paralyzed);StatusImmunity(SG_Poisoned);StatusImmunity(BLEEDING);StatusImmunity(SLEEPING);StatusImmunity(GAPING_WOUND);StatusImmunity(CHEST_TRAUMA);StatusImmunity(DAZED);StatusImmunity(SG_Charmed);StatusImmunity(CHILL_TOUCH);Tag(UNDEAD); BlockRegainHP(Living;Construct)"
+data "StatusPropertyFlags" "DisableOverhead;ApplyToDead;IgnoreResting"
+data "StatusEffect" "468cd954-903e-4c77-afea-47f56b97dfd5"
 
 new entry "AMP_NECROTIC_UNDEAD_CONCENTRATION"
 type "StatusData"
-data "StatusType" "POLYMORPHED"
-using "AMP_NECROTIC_UNDEAD_CONCENTRATION"
+data "StatusType" "BOOST"
+data "DisplayName" "he4d634a3g26b9g49cfg9117g14fb1522364a;1"
+data "Description" "h3a75c51ag1db9g42f0g8345gdd6aeb7cb8b2;1"
+data "DescriptionParams" "DealDamage(,Poison);DealDamage(,Necrotic);"
+data "Icon" "AMP_NECROMANCER_UNDEAD_FORM"
+data "FormatColor" "Rogue"
+data "BoostContext" ""
 data "Boosts" "Resistance(Poison,Immune);Resistance(Necrotic,Resistant);StatusImmunity(SG_Paralyzed);StatusImmunity(SG_Poisoned);StatusImmunity(BLEEDING);StatusImmunity(SLEEPING);StatusImmunity(GAPING_WOUND);StatusImmunity(CHEST_TRAUMA);StatusImmunity(DAZED);StatusImmunity(SG_Charmed);StatusImmunity(CHILL_TOUCH);Tag(UNDEAD); BlockRegainHP(Living;Construct)"
+data "StatusPropertyFlags" "ForceOverhead"
+data "StatusEffect" "468cd954-903e-4c77-afea-47f56b97dfd5"

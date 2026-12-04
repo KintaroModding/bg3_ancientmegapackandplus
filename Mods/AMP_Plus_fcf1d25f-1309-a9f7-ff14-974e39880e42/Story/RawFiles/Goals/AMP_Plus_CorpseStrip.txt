@@ -51,6 +51,14 @@ Died((CHARACTER)_NPC)
 AND
 IsPlayer(_NPC, 0)
 AND
+NOT DB_Players(_NPC)
+AND
+NOT DB_PartOfTheTeam(_NPC)
+AND
+NOT DB_Origins(_NPC)
+AND
+IsPartyMember(_NPC, 1, 0)
+AND
 NOT DB_AMP_GameMode("STOCK")
 THEN
 PROC_AMP_Plus_CorpseStrip(_NPC);

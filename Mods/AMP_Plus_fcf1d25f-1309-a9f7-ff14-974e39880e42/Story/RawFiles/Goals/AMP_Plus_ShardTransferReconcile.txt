@@ -15,6 +15,7 @@ TimerLaunch("AMP_Plus_ShardRecon_Take", 1000);
 IF
 TimerFinished("AMP_Plus_ShardRecon_Take")
 THEN
+PROC_AMP_Plus_ShardRecon_HPWipe();
 TimerCancel("AMP_ShardFix2");
 TimerCancel("AMP_ShardFix3");
 TimerLaunch("AMP_Plus_ShardRecon_Strip", 6000);
@@ -24,6 +25,7 @@ TimerFinished("AMP_Plus_ShardRecon_Strip")
 AND
 DB_Players(_Player)
 THEN
+PROC_AMP_Plus_ShardRecon_HPKeep(_Player);
 PROC_AMP_Plus_ShardRecon_Strip(_Player);
 
 IF
@@ -44,8 +46,18 @@ PROC_AMP_Plus_ShardRecon_Slot(_Player, "Helmet");
 PROC_AMP_Plus_ShardRecon_Slot(_Player, "Cloak");
 PROC_AMP_Plus_ShardRecon_Slot(_Player, "Boots");
 PROC_AMP_Plus_ShardRecon_Slot(_Player, "Amulet");
+// a weapon keeps its markers after it moves to the off-hand, both weapon pairs are walked
 PROC_AMP_Plus_ShardRecon_Slot(_Player, "Melee Main Weapon");
+PROC_AMP_Plus_ShardRecon_Slot(_Player, "Melee Offhand Weapon");
 PROC_AMP_Plus_ShardRecon_Slot(_Player, "Ranged Main Weapon");
+PROC_AMP_Plus_ShardRecon_Slot(_Player, "Ranged Offhand Weapon");
+TimerLaunch("AMP_Plus_ShardRecon_HPFix", 2000);
+
+// removing the ability penalty lifts current hp with the cap, the rebuild lowers only the cap
+IF
+TimerFinished("AMP_Plus_ShardRecon_HPFix")
+THEN
+PROC_AMP_Plus_ShardRecon_HPPut();
 
 // toggle-only and spell-only carriers are skipped, stripping one drops it from the hotbar
 PROC
@@ -95,6 +107,64 @@ HasActiveStatus(_Item, _ItemStatus, 1)
 THEN
 DB_AMP_Shard_Count(_Item, _ItemStatus, 1);
 PROC_AMP_ApplyShardEffectN(_Char, _CharStatus, 1);
+
+// an ability penalty is dropped with a hitpoint recalc, so the strip lifts current hp and the rebuild keeps it
+PROC
+PROC_AMP_Plus_ShardRecon_HPKeep((CHARACTER)_Char)
+AND
+NOT DB_AMP_Plus_ShardRecon_HP(_Char, _)
+AND
+GetHitpoints(_Char, (INTEGER)_HP)
+AND
+_HP > 0
+THEN
+DB_AMP_Plus_ShardRecon_HP(_Char, _HP);
+
+PROC
+PROC_AMP_Plus_ShardRecon_HPPut()
+AND
+DB_AMP_Plus_ShardRecon_HP((CHARACTER)_Char, (INTEGER)_Saved)
+AND
+GetMaxHitpoints(_Char, (INTEGER)_Max)
+THEN
+NOT DB_AMP_Plus_ShardRecon_HP(_Char, _Saved);
+PROC_AMP_Plus_ShardRecon_HPSet(_Char, _Saved, _Max);
+PROC_AMP_Plus_ShardRecon_HPPut();
+
+PROC
+PROC_AMP_Plus_ShardRecon_HPWipe()
+AND
+DB_AMP_Plus_ShardRecon_HP((CHARACTER)_Char, (INTEGER)_Saved)
+THEN
+NOT DB_AMP_Plus_ShardRecon_HP(_Char, _Saved);
+PROC_AMP_Plus_ShardRecon_HPWipe();
+
+// the clamp only ever lowers hp, a save loaded at full health keeps it
+PROC
+PROC_AMP_Plus_ShardRecon_HPSet((CHARACTER)_Char, (INTEGER)_Saved, (INTEGER)_Max)
+AND
+IsDead(_Char, 0)
+AND
+GetHitpoints(_Char, (INTEGER)_Now)
+AND
+_Now > _Saved
+AND
+_Saved <= _Max
+THEN
+SetHitpoints(_Char, _Saved);
+
+PROC
+PROC_AMP_Plus_ShardRecon_HPSet((CHARACTER)_Char, (INTEGER)_Saved, (INTEGER)_Max)
+AND
+IsDead(_Char, 0)
+AND
+GetHitpoints(_Char, (INTEGER)_Now)
+AND
+_Now > _Max
+AND
+_Saved > _Max
+THEN
+SetHitpoints(_Char, _Max);
 
 EXITSECTION
 ENDEXITSECTION

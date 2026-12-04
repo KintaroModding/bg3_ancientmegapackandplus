@@ -23,12 +23,26 @@ DB_AMP_Plus_MirrorWave(_Boss, _)
 THEN
 DB_AMP_MirrorSupport_Fired(_Boss);
 
+// a fight that ended with the boss alive and out of combat re-arms the wave. a combat
+// guid that changes mid-fight (combats merging when another group joins) is not a new fight
+
 IF
-EnteredCombat((CHARACTER)_Boss, (GUIDSTRING)_Combat)
+CombatEnded(_)
 AND
 DB_AMP_Plus_MirrorWave(_Boss, (GUIDSTRING)_Old)
 AND
-_Old != _Combat
+IsDead(_Boss, 0)
+THEN
+RealtimeObjectTimerLaunch(_Boss, "AMP_Plus_MirrorWaveRearm", 1500);
+
+IF
+ObjectTimerFinished((CHARACTER)_Boss, "AMP_Plus_MirrorWaveRearm")
+AND
+DB_AMP_Plus_MirrorWave(_Boss, (GUIDSTRING)_Old)
+AND
+IsDead(_Boss, 0)
+AND
+IsInCombat(_Boss, 0)
 THEN
 NOT DB_AMP_Plus_MirrorWave(_Boss, _Old);
 NOT DB_AMP_MirrorSupport_Fired(_Boss);

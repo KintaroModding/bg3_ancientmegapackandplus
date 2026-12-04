@@ -39,6 +39,17 @@ NOT DB_AMP_Plus_SpawnIntensity_Size(_)
 THEN
 DB_AMP_Plus_SpawnIntensity_Size(2);
 
+// rows of a wave that stopped mid-list stay in the save and are dropped on load
+IF
+LevelGameplayStarted(_, _)
+THEN
+PROC_AMP_Plus_UltraBagSweep();
+
+IF
+SavegameLoaded()
+THEN
+PROC_AMP_Plus_UltraBagSweep();
+
 // bump the version when the rows change
 IF
 LevelGameplayStarted(_, _)
@@ -232,33 +243,52 @@ THEN
 NOT DB_AMP_Plus_PCAcc(_C);
 DB_AMP_Plus_PCAcc(_C2);
 
+// a wave draws from a list that drops each taken index, so one wave cannot repeat a record
 PROC
 PROC_AMP_Plus_UltraSpawnN((INTEGER)_K, (INTEGER)_N, (CHARACTER)_Host, (REAL)_HX, (REAL)_HY, (REAL)_HZ)
 AND
 _K < _N
 AND
+_K == 0
+AND
 DB_AMP_MirrorPool_Size((INTEGER)_Size)
 AND
 _Size > 0
-AND
-Random(_Size, (INTEGER)_Idx)
 THEN
-PROC_AMP_Plus_UltraSpawnPick(_K, _N, _Idx, _Host, _HX, _HY, _HZ);
+PROC_AMP_Plus_UltraBagSeed(_Host, _Size, _K, _N, _HX, _HY, _HZ);
+
+PROC
+PROC_AMP_Plus_UltraSpawnN((INTEGER)_K, (INTEGER)_N, (CHARACTER)_Host, (REAL)_HX, (REAL)_HY, (REAL)_HZ)
+AND
+_K < _N
+AND
+_K > 0
+THEN
+PROC_AMP_Plus_UltraBagPick(_Host, _K, _N, _HX, _HY, _HZ);
 
 PROC
 PROC_AMP_Plus_UltraSpawnN((INTEGER)_K, (INTEGER)_N, (CHARACTER)_Host, (REAL)_HX, (REAL)_HY, (REAL)_HZ)
 AND
 _K >= _N
 THEN
+PROC_AMP_Plus_UltraBagWipe(_Host);
 DB_NOOP(1);
 
 // base record goes in after the pursuer registration so spawn hooks fire, then the intercept clears it
+// the spawn and the continuation are separate bodies: a refused spawn spends its slot and the wave goes on
 PROC
 PROC_AMP_Plus_UltraSpawnPick((INTEGER)_K, (INTEGER)_N, (INTEGER)_Idx, (CHARACTER)_Host, (REAL)_HX, (REAL)_HY, (REAL)_HZ)
 AND
-DB_AMP_MirrorPool(_Idx, (GUIDSTRING)_Template, _)
-AND
 NOT DB_AMP_MirrorBoss_Disabled(_Idx)
+AND
+DB_AMP_MirrorPool(_Idx, _, _)
+THEN
+PROC_AMP_Plus_UltraSpawnTry(_K, _N, _Idx, _Host, _HX, _HY, _HZ);
+
+PROC
+PROC_AMP_Plus_UltraSpawnTry((INTEGER)_K, (INTEGER)_N, (INTEGER)_Idx, (CHARACTER)_Host, (REAL)_HX, (REAL)_HY, (REAL)_HZ)
+AND
+DB_AMP_MirrorPool(_Idx, (GUIDSTRING)_Template, _)
 AND
 Random(5, (INTEGER)_Rx)
 AND
@@ -276,8 +306,6 @@ RealSum(_HZ, _Rzf, (REAL)_SZ0)
 AND
 RealSum(_SZ0, 1.0, (REAL)_SZ)
 AND
-IntegerSum(_K, 1, (INTEGER)_K2)
-AND
 CreateAt(_Template, _SX, _HY, _SZ, 0, 1, "", (GUIDSTRING)_Mob)
 THEN
 DB_AMP_Plus_ChaseActive((CHARACTER)_Mob, _Template);
@@ -286,6 +314,12 @@ DB_AMP_MirrorSupport_Spawned((CHARACTER)_Mob, (CHARACTER)_Mob);
 PROC_AMP_Plus_ApplyPursuerFaction(_Mob);
 ApplyStatus(_Mob, "AMP_ULTRA_SPAWN_VFX", 6.0, 1, _Mob);
 EnterCombat(_Mob, _Host);
+
+PROC
+PROC_AMP_Plus_UltraSpawnTry((INTEGER)_K, (INTEGER)_N, (INTEGER)_Idx, (CHARACTER)_Host, (REAL)_HX, (REAL)_HY, (REAL)_HZ)
+AND
+IntegerSum(_K, 1, (INTEGER)_K2)
+THEN
 PROC_AMP_Plus_UltraSpawnN(_K2, _N, _Host, _HX, _HY, _HZ);
 
 PROC
@@ -294,6 +328,210 @@ AND
 DB_AMP_MirrorBoss_Disabled(_Idx)
 THEN
 PROC_AMP_Plus_UltraSpawnN(_K, _N, _Host, _HX, _HY, _HZ);
+
+// index without a pool row is skipped so the wave cannot stall on it
+PROC
+PROC_AMP_Plus_UltraSpawnPick((INTEGER)_K, (INTEGER)_N, (INTEGER)_Idx, (CHARACTER)_Host, (REAL)_HX, (REAL)_HY, (REAL)_HZ)
+AND
+NOT DB_AMP_MirrorBoss_Disabled(_Idx)
+AND
+NOT DB_AMP_MirrorPool(_Idx, _, _)
+THEN
+PROC_AMP_Plus_UltraSpawnN(_K, _N, _Host, _HX, _HY, _HZ);
+
+// wave bag: the list holds every enabled pool index once, a drawn index leaves it.
+// ordered bodies: rows, counter, then the build
+// the cleanup walks only delete and sit outside the body that starts the wave:
+// a rule that starts the wave from inside its own recursive walk is checked again on
+// every unwind level, reads the list the finished wave has wiped, and starts the wave again
+
+PROC
+PROC_AMP_Plus_UltraBagSeed((CHARACTER)_Host, (INTEGER)_Size, (INTEGER)_K, (INTEGER)_N, (REAL)_HX, (REAL)_HY, (REAL)_HZ)
+THEN
+PROC_AMP_Plus_UltraBagDrainRows(_Host);
+PROC_AMP_Plus_UltraBagDropCount(_Host);
+DB_AMP_Plus_UBagCount(_Host, 0);
+PROC_AMP_Plus_UltraBagBuild(_Host, 0, _Size, _K, _N, _HX, _HY, _HZ);
+
+// the counter of a wave that stopped mid-list is dropped before the list is rebuilt
+PROC
+PROC_AMP_Plus_UltraBagDropCount((CHARACTER)_Host)
+AND
+DB_AMP_Plus_UBagCount(_Host, (INTEGER)_EC)
+THEN
+NOT DB_AMP_Plus_UBagCount(_Host, _EC);
+PROC_AMP_Plus_UltraBagDropCount(_Host);
+
+// collectors: a disabled or unlisted slot is skipped so the walk cannot stall
+PROC
+PROC_AMP_Plus_UltraBagBuild((CHARACTER)_Host, (INTEGER)_I, (INTEGER)_Size, (INTEGER)_K, (INTEGER)_N, (REAL)_HX, (REAL)_HY, (REAL)_HZ)
+AND
+_I < _Size
+AND
+NOT DB_AMP_MirrorBoss_Disabled(_I)
+AND
+DB_AMP_MirrorPool(_I, _, _)
+AND
+DB_AMP_Plus_UBagCount(_Host, (INTEGER)_EC)
+AND
+IntegerSum(_EC, 1, (INTEGER)_EC2)
+AND
+IntegerSum(_I, 1, (INTEGER)_I2)
+THEN
+DB_AMP_Plus_UBag(_Host, _EC, _I);
+NOT DB_AMP_Plus_UBagCount(_Host, _EC);
+DB_AMP_Plus_UBagCount(_Host, _EC2);
+PROC_AMP_Plus_UltraBagBuild(_Host, _I2, _Size, _K, _N, _HX, _HY, _HZ);
+
+PROC
+PROC_AMP_Plus_UltraBagBuild((CHARACTER)_Host, (INTEGER)_I, (INTEGER)_Size, (INTEGER)_K, (INTEGER)_N, (REAL)_HX, (REAL)_HY, (REAL)_HZ)
+AND
+_I < _Size
+AND
+DB_AMP_MirrorBoss_Disabled(_I)
+AND
+IntegerSum(_I, 1, (INTEGER)_I2)
+THEN
+PROC_AMP_Plus_UltraBagBuild(_Host, _I2, _Size, _K, _N, _HX, _HY, _HZ);
+
+PROC
+PROC_AMP_Plus_UltraBagBuild((CHARACTER)_Host, (INTEGER)_I, (INTEGER)_Size, (INTEGER)_K, (INTEGER)_N, (REAL)_HX, (REAL)_HY, (REAL)_HZ)
+AND
+_I < _Size
+AND
+NOT DB_AMP_MirrorBoss_Disabled(_I)
+AND
+NOT DB_AMP_MirrorPool(_I, _, _)
+AND
+IntegerSum(_I, 1, (INTEGER)_I2)
+THEN
+PROC_AMP_Plus_UltraBagBuild(_Host, _I2, _Size, _K, _N, _HX, _HY, _HZ);
+
+PROC
+PROC_AMP_Plus_UltraBagBuild((CHARACTER)_Host, (INTEGER)_I, (INTEGER)_Size, (INTEGER)_K, (INTEGER)_N, (REAL)_HX, (REAL)_HY, (REAL)_HZ)
+AND
+_I >= _Size
+AND
+DB_AMP_Plus_UBagCount(_Host, (INTEGER)_EC)
+AND
+_EC > 0
+THEN
+PROC_AMP_Plus_UltraBagPick(_Host, _K, _N, _HX, _HY, _HZ);
+
+// nothing enabled anywhere: close the wave instead of rebuilding an empty list forever
+PROC
+PROC_AMP_Plus_UltraBagBuild((CHARACTER)_Host, (INTEGER)_I, (INTEGER)_Size, (INTEGER)_K, (INTEGER)_N, (REAL)_HX, (REAL)_HY, (REAL)_HZ)
+AND
+_I >= _Size
+AND
+DB_AMP_Plus_UBagCount(_Host, 0)
+THEN
+PROC_AMP_Plus_UltraSpawnN(_N, _N, _Host, _HX, _HY, _HZ);
+
+PROC
+PROC_AMP_Plus_UltraBagPick((CHARACTER)_Host, (INTEGER)_K, (INTEGER)_N, (REAL)_HX, (REAL)_HY, (REAL)_HZ)
+AND
+DB_AMP_Plus_UBagCount(_Host, (INTEGER)_EC)
+AND
+_EC > 0
+AND
+Random(_EC, (INTEGER)_J)
+AND
+DB_AMP_Plus_UBag(_Host, _J, (INTEGER)_Idx)
+THEN
+PROC_AMP_Plus_UltraBagTake(_Host, _J);
+PROC_AMP_Plus_UltraSpawnPick(_K, _N, _Idx, _Host, _HX, _HY, _HZ);
+
+// a drained list refills: a wave wider than the pool draws the pool again
+PROC
+PROC_AMP_Plus_UltraBagPick((CHARACTER)_Host, (INTEGER)_K, (INTEGER)_N, (REAL)_HX, (REAL)_HY, (REAL)_HZ)
+AND
+DB_AMP_Plus_UBagCount(_Host, (INTEGER)_EC)
+AND
+_EC <= 0
+AND
+DB_AMP_MirrorPool_Size((INTEGER)_Size)
+THEN
+PROC_AMP_Plus_UltraBagSeed(_Host, _Size, _K, _N, _HX, _HY, _HZ);
+
+// swap-with-last keeps the list dense, the count falls in the last body only
+PROC
+PROC_AMP_Plus_UltraBagTake((CHARACTER)_Host, (INTEGER)_J)
+AND
+DB_AMP_Plus_UBagCount(_Host, (INTEGER)_EC)
+AND
+IntegerSubtract(_EC, 1, (INTEGER)_Last)
+AND
+NOT _J == _Last
+AND
+DB_AMP_Plus_UBag(_Host, _J, (INTEGER)_IdxJ)
+AND
+DB_AMP_Plus_UBag(_Host, _Last, (INTEGER)_IdxLast)
+THEN
+NOT DB_AMP_Plus_UBag(_Host, _J, _IdxJ);
+NOT DB_AMP_Plus_UBag(_Host, _Last, _IdxLast);
+DB_AMP_Plus_UBag(_Host, _J, _IdxLast);
+
+PROC
+PROC_AMP_Plus_UltraBagTake((CHARACTER)_Host, (INTEGER)_J)
+AND
+DB_AMP_Plus_UBagCount(_Host, (INTEGER)_EC)
+AND
+IntegerSubtract(_EC, 1, (INTEGER)_Last)
+AND
+_J == _Last
+AND
+DB_AMP_Plus_UBag(_Host, _J, (INTEGER)_IdxJ)
+THEN
+NOT DB_AMP_Plus_UBag(_Host, _J, _IdxJ);
+
+PROC
+PROC_AMP_Plus_UltraBagTake((CHARACTER)_Host, (INTEGER)_J)
+AND
+DB_AMP_Plus_UBagCount(_Host, (INTEGER)_EC)
+AND
+IntegerSubtract(_EC, 1, (INTEGER)_EC2)
+THEN
+NOT DB_AMP_Plus_UBagCount(_Host, _EC);
+DB_AMP_Plus_UBagCount(_Host, _EC2);
+
+// wipe leaves nothing behind for the save file
+PROC
+PROC_AMP_Plus_UltraBagWipe((CHARACTER)_Host)
+THEN
+PROC_AMP_Plus_UltraBagDrainRows(_Host);
+
+PROC
+PROC_AMP_Plus_UltraBagDrainRows((CHARACTER)_Host)
+AND
+DB_AMP_Plus_UBag(_Host, (INTEGER)_J, (INTEGER)_Idx)
+THEN
+NOT DB_AMP_Plus_UBag(_Host, _J, _Idx);
+PROC_AMP_Plus_UltraBagDrainRows(_Host);
+
+PROC
+PROC_AMP_Plus_UltraBagWipe((CHARACTER)_Host)
+AND
+DB_AMP_Plus_UBagCount(_Host, (INTEGER)_EC)
+THEN
+NOT DB_AMP_Plus_UBagCount(_Host, _EC);
+
+// the sweep covers every host: a save can carry rows under a former host
+PROC
+PROC_AMP_Plus_UltraBagSweep()
+AND
+DB_AMP_Plus_UBag((CHARACTER)_Host, (INTEGER)_J, (INTEGER)_Idx)
+THEN
+NOT DB_AMP_Plus_UBag(_Host, _J, _Idx);
+PROC_AMP_Plus_UltraBagSweep();
+
+PROC
+PROC_AMP_Plus_UltraBagSweep()
+AND
+DB_AMP_Plus_UBagCount((CHARACTER)_Host, (INTEGER)_EC)
+THEN
+NOT DB_AMP_Plus_UBagCount(_Host, _EC);
+PROC_AMP_Plus_UltraBagSweep();
 
 PROC
 PROC_AMP_Plus_MirrorSpawnAdmitted((CHARACTER)_Boss)

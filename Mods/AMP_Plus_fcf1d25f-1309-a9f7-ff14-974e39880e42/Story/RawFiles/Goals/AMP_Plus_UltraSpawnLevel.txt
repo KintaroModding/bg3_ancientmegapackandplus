@@ -1,0 +1,19 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+// every ULTRA reinforcement gets a DB_AMP_MirrorSupport_Spawned record right after CreateAt,
+// from base and submod spawn sites; one rule catches both
+
+IF
+DB_AMP_MirrorSupport_Spawned((CHARACTER)_Mob, _)
+AND
+DB_AMP_AvgPartyLevel((INTEGER)_Lvl)
+THEN
+SetLevel((GUIDSTRING)_Mob, _Lvl);
+
+EXITSECTION
+
+ENDEXITSECTION

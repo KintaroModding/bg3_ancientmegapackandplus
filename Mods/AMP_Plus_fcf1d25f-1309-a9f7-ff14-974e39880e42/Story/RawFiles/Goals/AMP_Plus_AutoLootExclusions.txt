@@ -1,0 +1,124 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+KBSECTION
+
+IF
+LevelGameplayStarted(_, _)
+AND
+NOT DB_AMP_Plus_AL_ExclusionsVer(1)
+THEN
+PROC_AMP_Plus_AL_ExclusionsReseed();
+
+IF
+SavegameLoaded()
+AND
+NOT DB_AMP_Plus_AL_ExclusionsVer(1)
+THEN
+PROC_AMP_Plus_AL_ExclusionsReseed();
+
+PROC
+PROC_AMP_Plus_AL_ExclusionsReseed()
+AND
+DB_AMP_Plus_AL_ExclusionsVer((INTEGER)_Old)
+THEN
+NOT DB_AMP_Plus_AL_ExclusionsVer(_Old);
+
+PROC
+PROC_AMP_Plus_AL_ExclusionsReseed()
+THEN
+PROC_AMP_Plus_AL_ExcludedContainerDrain();
+PROC_AMP_Plus_AL_ExcludedItemDrain();
+
+PROC
+PROC_AMP_Plus_AL_ExclusionsReseed()
+THEN
+DB_AMP_Plus_AL_ExclusionsVer(1);
+DB_AMP_Plus_AL_ExcludedContainer((ITEM)S_CRA_HarperTreasureBox_89b85f26-c282-40e2-bfdc-bf0932649443);
+DB_AMP_Plus_AL_ExcludedContainer((ITEM)CONT_GEN_Chest_Heavy_A_Small_A_003_eda54193-6f25-49f9-9255-0917ef8bdec4);
+DB_AMP_Plus_AL_ExcludedContainer((ITEM)CONT_Bag_A_006_60bb6890-2d18-4f36-a4a8-f3de153e5c4d);
+DB_AMP_Plus_AL_ExcludedContainer((ITEM)CONT_GEN_Chest_Jewel_C_007_466bdfff-aed6-4780-a7ab-e733ed167293);
+DB_AMP_Plus_AL_ExcludedContainer((ITEM)LOOT_GEN_Backpack_A_Posed_A_001_07779d7f-ad92-412b-a7db-8455bac584bc);
+DB_AMP_Plus_AL_ExcludedContainer((ITEM)LOOT_GEN_Backpack_D_Posed_A_Colorvar_A_000_a58a0e4f-21f8-42e1-9276-1b267852902e);
+DB_AMP_Plus_AL_ExcludedContainer((ITEM)CONT_GEN_Crate_Clothing_C_000_2acd66ad-08aa-4053-88af-0724125cf735);
+DB_AMP_Plus_AL_ExcludedItem((ITEM)LOOT_Gold_A_003_d93c53c2-83c0-4237-9d46-c0223fcb0c80);
+DB_AMP_Plus_AL_ExcludedItem((ITEM)ARM_Helmet_Metal_G_000_34e2413f-2224-47c6-abb0-fac97e11f19b);
+DB_AMP_Plus_AL_ExcludedItem((ITEM)WPN_HUM_Greataxe_A_2_NOT_APPROVED_000_9ea22a8c-1268-40b0-9df5-b14dbcaf30a6);
+DB_AMP_Plus_AL_ExcludedItem((ITEM)WPN_HUM_Shortsword_A_003_54c16c32-bfcc-45d2-bfe5-58853b6760b3);
+DB_AMP_Plus_AL_ExcludedItem((ITEM)ALCH_Solution_Elixir_Meditation_Superior_000_f5813e9a-c049-4aa4-b9f4-672833212c31);
+DB_AMP_Plus_AL_ExcludedItem((ITEM)CONS_Potion_Universal_Resistance_000_e7df0b30-548c-4ef4-8c1a-a3e60d71c0d1);
+DB_AMP_Plus_AL_ExcludedItem((ITEM)ALCH_Solution_Elixir_ArcaneAcuity_000_f442634b-586a-4985-aa61-8c3569cad259);
+DB_AMP_Plus_AL_ExcludedItem((ITEM)LOOT_GEN_Metalbar_Silver_A_000_cf8a7248-27f8-49fb-a283-f8b07c086d70);
+DB_AMP_Plus_AL_ExcludedItem((ITEM)LOOT_GEN_Metalbar_Silver_A_001_e726eb0a-e44b-479d-a8b7-39315e5e1414);
+DB_AMP_Plus_AL_ExcludedItem((ITEM)LOOT_GEN_Metalbar_Gold_A_003_5c557315-b26e-49d6-9bcb-999072c2804e);
+DB_AMP_Plus_AL_ExcludedItem((ITEM)LOOT_GEN_Metalbar_Gold_A_006_43b70491-0a42-4bf9-aaf6-510d91d1c3d5);
+DB_AMP_Plus_AL_ExcludedItem((ITEM)LOOT_GEN_Metalbar_Gold_A_004_fb15eaba-5936-4fc3-8008-d0aacad9b343);
+DB_AMP_Plus_AL_ExcludedItem((ITEM)LOOT_GEN_Metalbar_Gold_A_005_844cbc5e-36f8-431c-92c4-8864c8e59902);
+DB_AMP_Plus_AL_ExcludedItem((ITEM)LOOT_Gold_A_007_f230f500-2cdd-475f-b0f8-322c5e177b54);
+
+PROC
+PROC_AMP_Plus_AL_ExcludedContainerDrain()
+AND
+DB_AMP_Plus_AL_ExcludedContainer((ITEM)_Container)
+THEN
+NOT DB_AMP_Plus_AL_ExcludedContainer(_Container);
+PROC_AMP_Plus_AL_ExcludedContainerDrain();
+
+PROC
+PROC_AMP_Plus_AL_ExcludedItemDrain()
+AND
+DB_AMP_Plus_AL_ExcludedItem((ITEM)_Item)
+THEN
+NOT DB_AMP_Plus_AL_ExcludedItem(_Item);
+PROC_AMP_Plus_AL_ExcludedItemDrain();
+
+IF
+LevelGameplayStarted(_, _)
+AND
+DB_AMP_Plus_AL_ExcludedContainer((ITEM)_Container)
+THEN
+DB_AMP_AL_ContainerDone(_Container);
+
+IF
+SavegameLoaded()
+AND
+DB_AMP_Plus_AL_ExcludedContainer((ITEM)_Container)
+THEN
+DB_AMP_AL_ContainerDone(_Container);
+
+IF
+LevelGameplayStarted(_, _)
+AND
+DB_AMP_Plus_AL_ExcludedItem((ITEM)_Item)
+THEN
+DB_AMP_AL_ProtectedItem(_Item);
+
+IF
+SavegameLoaded()
+AND
+DB_AMP_Plus_AL_ExcludedItem((ITEM)_Item)
+THEN
+DB_AMP_AL_ProtectedItem(_Item);
+
+IF
+DB_AMP_Plus_AL_ExcludedItem((ITEM)_Item)
+THEN
+DB_AMP_AL_ProtectedItem(_Item);
+
+IF
+StatusApplied((ITEM)_Container, "AMP_AL_MARKER", _, _)
+AND
+DB_AMP_Plus_AL_ExcludedContainer(_Container)
+THEN
+RemoveStatus(_Container, "AMP_AL_MARKER", NULL_00000000-0000-0000-0000-000000000000);
+DB_AMP_AL_ContainerDone(_Container);
+
+IF
+StatusApplied((ITEM)_Item, "AMP_AL_MARKER", _, _)
+AND
+DB_AMP_Plus_AL_ExcludedItem(_Item)
+THEN
+RemoveStatus(_Item, "AMP_AL_MARKER", NULL_00000000-0000-0000-0000-000000000000);
+
+EXITSECTION
+ENDEXITSECTION

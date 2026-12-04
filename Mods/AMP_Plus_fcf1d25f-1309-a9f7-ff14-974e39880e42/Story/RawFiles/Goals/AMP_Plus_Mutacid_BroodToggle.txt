@@ -1,0 +1,71 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+// the toggle is only for characters wearing mutacid gear (AMP_MUTACID_ACTIVE from StatusOnEquip)
+IF
+LevelGameplayStarted(_, _)
+AND
+DB_Players(_P)
+AND
+HasActiveStatus(_P, "AMP_MUTACID_ACTIVE", 1)
+AND
+NOT HasPassive(_P, "AMP_Mutacid_BroodToggle", 1)
+THEN
+AddPassive(_P, "AMP_Mutacid_BroodToggle");
+
+IF
+StatusApplied((CHARACTER)_P, "AMP_MUTACID_ACTIVE", _, _)
+AND
+DB_Players(_P)
+AND
+NOT HasPassive(_P, "AMP_Mutacid_BroodToggle", 1)
+THEN
+AddPassive(_P, "AMP_Mutacid_BroodToggle");
+
+IF
+StatusRemoved((CHARACTER)_P, "AMP_MUTACID_ACTIVE", _, _)
+AND
+DB_Players(_P)
+AND
+HasPassive(_P, "AMP_Mutacid_BroodToggle", 1)
+THEN
+RemovePassive(_P, "AMP_Mutacid_BroodToggle");
+
+// removes the toggle left on characters from saves made before this gate
+IF
+LevelGameplayStarted(_, _)
+AND
+DB_Players(_P)
+AND
+HasPassive(_P, "AMP_Mutacid_BroodToggle", 1)
+AND
+NOT HasActiveStatus(_P, "AMP_MUTACID_ACTIVE", 1)
+THEN
+RemovePassive(_P, "AMP_Mutacid_BroodToggle");
+
+// the Osiris gate for the base seed spawn: while the brood is off the combat
+// spawn guard is set, so the base rule does not fire in that combat
+IF
+EnteredCombat((CHARACTER)_P, _)
+AND
+DB_Players(_P)
+AND
+HasActiveStatus(_P, "AMP_MUTACID_BROOD_OFF", 1)
+THEN
+DB_AMP_Mutacid_Spawned(_P);
+
+// switched off in the middle of a fight: the brood does not spawn for the rest of it
+IF
+StatusApplied((CHARACTER)_P, "AMP_MUTACID_BROOD_OFF", _, _)
+AND
+DB_Players(_P)
+AND
+IsInCombat(_P, 1)
+THEN
+DB_AMP_Mutacid_Spawned(_P);
+
+EXITSECTION
+ENDEXITSECTION

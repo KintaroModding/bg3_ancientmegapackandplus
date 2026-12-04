@@ -1,0 +1,6 @@
+// both properties take the ground prefix, as on AMP_Zephra_WindStep
+
+new entry "Target_AMP_EtherealStep"
+type "SpellData"
+using "Target_AMP_EtherealStep"
+data "SpellProperties" "GROUND:TeleportSource();GROUND:ApplyStatus(SELF,LONGSTRIDER,100,3)"

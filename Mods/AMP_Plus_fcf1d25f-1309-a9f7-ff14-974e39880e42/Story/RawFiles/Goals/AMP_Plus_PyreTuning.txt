@@ -9,14 +9,14 @@ KBSECTION
 IF
 LevelGameplayStarted(_, _)
 AND
-NOT DB_AMP_Plus_Pyre2_CfgVer(7)
+NOT DB_AMP_Plus_Pyre2_CfgVer(8)
 THEN
 PROC_AMP_Plus_Pyre2_Reseed();
 
 IF
 SavegameLoaded()
 AND
-NOT DB_AMP_Plus_Pyre2_CfgVer(7)
+NOT DB_AMP_Plus_Pyre2_CfgVer(8)
 THEN
 PROC_AMP_Plus_Pyre2_Reseed();
 
@@ -60,7 +60,12 @@ PROC_AMP_Plus_Pyre2_DrainCfgCal();
 PROC
 PROC_AMP_Plus_Pyre2_Reseed()
 THEN
-DB_AMP_Plus_Pyre2_CfgVer(7);
+PROC_AMP_Plus_Pyre2_DrainCfgLevelBase();
+
+PROC
+PROC_AMP_Plus_Pyre2_Reseed()
+THEN
+DB_AMP_Plus_Pyre2_CfgVer(8);
 DB_AMP_Plus_Pyre_ModeBase("CASUAL", 1);
 DB_AMP_Plus_Pyre_ModeBase("NORMAL", 3);
 DB_AMP_Plus_Pyre_ModeBase("HARD", 5);
@@ -91,6 +96,12 @@ DB_AMP_Plus_Pyre_Cal(0, 5, 1);
 DB_AMP_Plus_Pyre_Cal(6, 11, 2);
 DB_AMP_Plus_Pyre_Cal(12, 16, 3);
 DB_AMP_Plus_Pyre_Cal(17, 99, 4);
+// hard mode, a fight without a boss: equilibrium reads the party level, not the mode base
+DB_AMP_Plus_Pyre_LevelBase(0, 5, 1);
+DB_AMP_Plus_Pyre_LevelBase(6, 11, 2);
+DB_AMP_Plus_Pyre_LevelBase(12, 16, 3);
+DB_AMP_Plus_Pyre_LevelBase(17, 99, 4);
+DB_AMP_Plus_Pyre2_Cfg("REGULARRATE", 15);
 
 PROC
 PROC_AMP_Plus_Pyre2_DrainCfgModeBase()
@@ -139,6 +150,14 @@ DB_AMP_Plus_Pyre_Cal((INTEGER)_Min, (INTEGER)_Max, (INTEGER)_B)
 THEN
 NOT DB_AMP_Plus_Pyre_Cal(_Min, _Max, _B);
 PROC_AMP_Plus_Pyre2_DrainCfgCal();
+
+PROC
+PROC_AMP_Plus_Pyre2_DrainCfgLevelBase()
+AND
+DB_AMP_Plus_Pyre_LevelBase((INTEGER)_Min, (INTEGER)_Max, (INTEGER)_B)
+THEN
+NOT DB_AMP_Plus_Pyre_LevelBase(_Min, _Max, _B);
+PROC_AMP_Plus_Pyre2_DrainCfgLevelBase();
 
 EXITSECTION
 ENDEXITSECTION

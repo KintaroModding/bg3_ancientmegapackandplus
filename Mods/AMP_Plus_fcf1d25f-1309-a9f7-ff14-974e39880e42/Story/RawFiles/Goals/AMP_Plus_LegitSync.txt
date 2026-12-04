@@ -1,0 +1,31 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+// base settings write their flags directly, so the affix state is set from the same answer
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_AntiTheft_AskDisable", 0)
+THEN
+PROC_AMP_Plus_Affix_Set("ANTITHEFT", 0);
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Host, "AMP_AntiTheft_AskEnable", 0)
+THEN
+PROC_AMP_Plus_Affix_Set("ANTITHEFT", 1);
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Player, "AMP_Settings018", 1)
+THEN
+PROC_AMP_Plus_Affix_Set("TOTSHOP", 1);
+
+IF
+MessageBoxYesNoClosed((CHARACTER)_Player, "AMP_Settings018", 0)
+THEN
+PROC_AMP_Plus_Affix_Set("TOTSHOP", 0);
+
+EXITSECTION
+
+ENDEXITSECTION

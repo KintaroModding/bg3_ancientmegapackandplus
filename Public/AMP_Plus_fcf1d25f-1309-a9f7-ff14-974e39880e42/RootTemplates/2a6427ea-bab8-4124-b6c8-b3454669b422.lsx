@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<save>
+	<version major="4" minor="0" revision="6" build="49" lslib_meta="v1,bswap_guids" />
+	<region id="Templates">
+		<node id="Templates">
+			<children>
+				<node id="GameObjects">
+					<attribute id="MapKey" type="FixedString" value="2a6427ea-bab8-4124-b6c8-b3454669b422" />
+					<attribute id="DisplayName" type="TranslatedString" handle="hf9dafc42g0ddag4173g93f9g18b9a6dad7fd" version="1" />
+					<attribute id="Description" type="TranslatedString" handle="h85c4704ag08e6g468bga388gb4c479336c1e" version="1" />
+					<attribute id="Icon" type="FixedString" value="arc_LightHammer" />
+					<attribute id="Name" type="LSString" value="WPN_LightHammer_r" />
+					<attribute id="Stats" type="FixedString" value="WPN_LightHammer_r" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="owner" type="FixedString" value="" />
+					<attribute id="ParentTemplateId" type="FixedString" value="d0bf4aef-e423-49ab-9177-c86b2a8efc9a" />
+					<children>
+						<node id="GameMaster" />
+						<node id="StatusList">
+							<children>
+								<node id="Status">
+									<attribute id="Object" type="FixedString" value="WPN_LIGHTHAMMER_VFX" />
+								</node>
+							</children>
+						</node>
+					</children>
+				</node>
+			</children>
+		</node>
+	</region>
+</save>

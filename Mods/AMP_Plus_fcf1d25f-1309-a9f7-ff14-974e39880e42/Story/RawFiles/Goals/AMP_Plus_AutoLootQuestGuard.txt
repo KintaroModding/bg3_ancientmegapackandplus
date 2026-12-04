@@ -1,0 +1,105 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+// quest pieces the player has to carry to a use target: the protected list is what
+// the pickup rules read, so they stay on the ground until the player takes them
+
+DB_AMP_AL_ProtectedItem((ITEM)S_UND_SussurFlower_000_bed936c2-370c-461b-aa97-d8f1e8a6492f);
+DB_AMP_AL_ProtectedItem((ITEM)S_UND_SussurFlower_001_bc63faa4-22d4-4103-a37f-302a95ce563c);
+DB_AMP_AL_ProtectedItem((ITEM)S_UND_SussurFlower_002_c3a2e5c7-3468-4a9d-a1f1-890e34e33ee6);
+DB_AMP_AL_ProtectedItem((ITEM)S_UND_SussurFlower_003_b4db33ec-cc2b-4d16-91af-78a884b83e5a);
+DB_AMP_AL_ProtectedItem((ITEM)S_UND_SussurFlower_004_6bc6f49f-8c1c-47ef-8563-d6149068a50f);
+DB_AMP_AL_ProtectedItem((ITEM)S_UND_SussurFlower_005_6599d878-8486-4610-9106-aec025395688);
+
+KBSECTION
+
+IF
+LevelGameplayStarted(_, _)
+AND
+NOT DB_AMP_Plus_QuestGuard_Ver(1)
+THEN
+PROC_AMP_Plus_QuestGuard_Reseed();
+
+IF
+SavegameLoaded()
+AND
+NOT DB_AMP_Plus_QuestGuard_Ver(1)
+THEN
+PROC_AMP_Plus_QuestGuard_Reseed();
+
+PROC
+PROC_AMP_Plus_QuestGuard_Reseed()
+AND
+DB_AMP_Plus_QuestGuard_Ver((INTEGER)_Old)
+THEN
+NOT DB_AMP_Plus_QuestGuard_Ver(_Old);
+
+PROC
+PROC_AMP_Plus_QuestGuard_Reseed()
+THEN
+PROC_AMP_Plus_QuestGuard_Purge();
+
+PROC
+PROC_AMP_Plus_QuestGuard_Reseed()
+THEN
+DB_AMP_Plus_QuestGuard_Ver(1);
+DB_AMP_Plus_QuestGuard_Template((ITEMROOT)UND_SussurTreeFlower_8706eab3-e05b-478d-833e-308379972dad);
+DB_AMP_Plus_QuestGuard_Template((ITEMROOT)UND_SussurTreeFlower_B_bf2e05d1-5a39-4d92-afbe-afe63022a6c2);
+DB_AMP_Plus_QuestGuard_Template((ITEMROOT)UND_SussurTreeFlower_C_44aaa3df-e08c-4554-8d4d-fb11e97622b4);
+
+PROC
+PROC_AMP_Plus_QuestGuard_Purge()
+AND
+DB_AMP_Plus_QuestGuard_Template((ITEMROOT)_T)
+THEN
+NOT DB_AMP_Plus_QuestGuard_Template(_T);
+PROC_AMP_Plus_QuestGuard_Purge();
+
+// the six placed blooms are covered by their ids; the template list catches copies
+// that enter the world some other way and drops the marker before the walk picks it
+
+IF
+StatusApplied((ITEM)_Item, "AMP_AL_MARKER", _, _)
+AND
+GetTemplate(_Item, (ITEMROOT)_Tpl)
+AND
+DB_AMP_Plus_QuestGuard_Template(_Tpl)
+THEN
+RemoveStatus(_Item, "AMP_AL_MARKER", NULL_00000000-0000-0000-0000-000000000000);
+DB_AMP_AL_ProtectedItem(_Item);
+NOT DB_AMP_AL_AutoLooted(_Item);
+ObjectTimerCancel(_Item, "AMP_AS_DeferDelete");
+PROC_AMP_Plus_CampSendDrainPending(_Item);
+
+// container iteration reaches the item through an entity event instead of the ground path
+IF
+EntityEvent((ITEM)_Item, "AMP_AL_GrabItem")
+AND
+GetTemplate(_Item, (ITEMROOT)_Tpl)
+AND
+DB_AMP_Plus_QuestGuard_Template(_Tpl)
+THEN
+DB_AMP_AL_ProtectedItem(_Item);
+NOT DB_AMP_AL_AutoLooted(_Item);
+ObjectTimerCancel(_Item, "AMP_AS_DeferDelete");
+PROC_AMP_Plus_CampSendDrainPending(_Item);
+
+// a bloom already flagged as autolooted before the guard landed must not reach the
+// sell chain
+
+IF
+AddedTo((ITEM)_Item, (CHARACTER)_Player, _)
+AND
+DB_AMP_AL_AutoLooted(_Item)
+AND
+GetTemplate(_Item, (ITEMROOT)_Tpl)
+AND
+DB_AMP_Plus_QuestGuard_Template(_Tpl)
+THEN
+NOT DB_AMP_AL_AutoLooted(_Item);
+ObjectTimerCancel(_Item, "AMP_AS_DeferDelete");
+PROC_AMP_Plus_CampSendDrainPending(_Item);
+
+EXITSECTION
+ENDEXITSECTION

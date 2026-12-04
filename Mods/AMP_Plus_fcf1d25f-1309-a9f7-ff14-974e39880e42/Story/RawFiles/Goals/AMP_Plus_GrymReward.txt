@@ -1,0 +1,19 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+IF
+Died(S_UND_KethericCity_AdamantineGolem_2a5997fc-5f2a-4a13-b309-bed16da3b255)
+AND
+DB_Players(_Player)
+AND
+QRY_AMP_BossRewardsEnabled()
+AND
+QRY_OnlyOnce("HIDDEN_WLD_Boosters_AMP_Plus_Grym")
+THEN
+PROC_AMP_BossRewardGrant(_Player, "AMP_Plus_Grym");
+
+EXITSECTION
+ENDEXITSECTION

@@ -1,0 +1,40 @@
+new entry "MAG_Armour_C_14_ArcaneRestore_T1"
+type "PassiveData"
+using "MAG_Armour_C_14_ArcaneRestore_T1"
+data "Conditions" "IsSpell() and not RollDieAgainstDC(DiceType.d100,1)"
+
+new entry "MAG_Armour_C_14_ArcaneRestore_T2"
+type "PassiveData"
+using "MAG_Armour_C_14_ArcaneRestore_T2"
+data "Conditions" "IsSpell() and not RollDieAgainstDC(DiceType.d100,5)"
+
+new entry "MAG_Armour_C_14_ArcaneRestore_T3"
+type "PassiveData"
+using "MAG_Armour_C_14_ArcaneRestore_T3"
+data "Conditions" "IsSpell() and not RollDieAgainstDC(DiceType.d100,10)"
+
+new entry "MAG_Armour_C_14_ArcaneRestore_T4"
+type "PassiveData"
+using "MAG_Armour_C_14_ArcaneRestore_T4"
+data "Conditions" "IsSpell() and not RollDieAgainstDC(DiceType.d100,15)"
+
+new entry "ARMOUR_C_14_EVOCRIT"
+type "StatusData"
+using "ARMOUR_C_14_EVOCRIT"
+data "Boosts" "IF(IsSpellAttack() and IsSpellSchool(SpellSchool.Evocation)):CriticalHit(AttackRoll,Success,Always)"
+data "RemoveConditions" "IsSpellAttack() and IsSpellSchool(SpellSchool.Evocation) and IsCritical() and HasDamageEffectFlag(DamageFlags.Hit)"
+
+new entry "ARMOUR_C_14_EVOCRIT_T2"
+type "StatusData"
+using "ARMOUR_C_14_EVOCRIT_T2"
+data "RemoveConditions" "IsSpellAttack() and IsSpellSchool(SpellSchool.Evocation) and IsCritical() and HasDamageEffectFlag(DamageFlags.Hit)"
+
+new entry "ARMOUR_C_14_EVOCRIT_T3"
+type "StatusData"
+using "ARMOUR_C_14_EVOCRIT_T3"
+data "RemoveConditions" "IsSpellAttack() and IsSpellSchool(SpellSchool.Evocation) and IsCritical() and HasDamageEffectFlag(DamageFlags.Hit)"
+
+new entry "ARMOUR_C_14_EVOCRIT_T4"
+type "StatusData"
+using "ARMOUR_C_14_EVOCRIT_T4"
+data "RemoveConditions" "IsSpellAttack() and IsSpellSchool(SpellSchool.Evocation) and IsCritical() and HasDamageEffectFlag(DamageFlags.Hit)"

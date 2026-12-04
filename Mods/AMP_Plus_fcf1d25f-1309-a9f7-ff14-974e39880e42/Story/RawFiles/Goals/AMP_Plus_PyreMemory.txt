@@ -42,6 +42,13 @@ NOT DB_AMP_Pyre_Mem(_Char, _N);
 PROC
 PROC_AMP_Plus_Pyre2_Persist((GUIDSTRING)_CombatID)
 AND
+DB_AMP_Plus_Pyre2_MemArmed(_CombatID)
+THEN
+NOT DB_AMP_Plus_Pyre2_MemArmed(_CombatID);
+
+PROC
+PROC_AMP_Plus_Pyre2_Persist((GUIDSTRING)_CombatID)
+AND
 DB_AMP_Plus_Pyre_Phase(_CombatID, "BROKEN")
 THEN
 DB_NOOP(1);
@@ -172,17 +179,29 @@ AND
 NOT DB_AMP_Plus_Pyre2_Armed(_CombatID)
 THEN
 DB_AMP_Plus_Pyre2_Armed(_CombatID);
+DB_AMP_Plus_Pyre2_MemArmed(_CombatID);
+DB_AMP_Plus_Pyre2_Round(_CombatID, 0);
 DB_AMP_Plus_Pyre_Stage(_CombatID, 0);
 DB_AMP_Plus_Pyre_Prog(_CombatID, 0);
 PROC_AMP_Plus_Pyre2_SeedMod(_CombatID);
+PROC_AMP_Plus_Pyre2_SetBand();
 PROC_AMP_Plus_Pyre2_SeedCap(_CombatID);
 PROC_AMP_Plus_Pyre2_Rebase(_CombatID);
 PROC_AMP_Plus_PyreTools_Arm(_CombatID);
 
 // GROW, not the ramp: restored is past base. Joiners must not lift a QUENCH
+// only a fight armed by this restore is seeded: a body that joins a fight armed by anything else
+// brings no step of its own, or the roster jumps between two values as bodies enter
+// classed after the step is seeded: an ordinary fight starting from nothing would take its first step and close this body
 
 PROC
 PROC_AMP_Plus_Pyre2_Restore((GUIDSTRING)_CombatID, (INTEGER)_N)
+AND
+DB_AMP_Plus_Pyre2_Armed(_CombatID)
+AND
+DB_AMP_Plus_Pyre2_MemArmed(_CombatID)
+AND
+DB_AMP_Plus_Pyre_Stage(_CombatID, 0)
 AND
 NOT DB_AMP_Plus_Pyre_Phase(_CombatID, "BROKEN")
 AND
@@ -190,6 +209,7 @@ NOT DB_AMP_Plus_Pyre_Phase(_CombatID, "QUENCH")
 THEN
 PROC_AMP_Plus_Pyre2_SetPhase(_CombatID, "GROW");
 PROC_AMP_Plus_Pyre2_SeedMax(_CombatID, _N);
+PROC_AMP_Plus_Pyre2_Classify(_CombatID);
 
 PROC
 PROC_AMP_Plus_Pyre2_SeedMax((GUIDSTRING)_CombatID, (INTEGER)_N)
@@ -295,6 +315,13 @@ AND
 DB_AMP_Plus_Pyre2_Mem((CHARACTER)_Char, (INTEGER)_N)
 THEN
 NOT DB_AMP_Plus_Pyre2_Mem(_Char, _N);
+
+PROC
+PROC_AMP_Plus_Pyre2_WipeState()
+AND
+DB_AMP_Plus_Pyre2_MemArmed((GUIDSTRING)_CombatID)
+THEN
+NOT DB_AMP_Plus_Pyre2_MemArmed(_CombatID);
 
 // single pass, same Bequest reason
 PROC

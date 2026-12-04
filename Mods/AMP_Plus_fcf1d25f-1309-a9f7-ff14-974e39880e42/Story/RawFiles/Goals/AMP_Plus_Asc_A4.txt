@@ -1,0 +1,23 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+// the ascension prices every reroll at one charge, so each later writer of the active cost goes through here
+
+IF
+DB_AMP_Plus_Asc_State(5)
+AND
+DB_AMP_Plus_Asc_Ascension(4)
+AND
+DB_AMP_VoidCapsule_RerollCostActive((INTEGER)_Cur)
+AND
+_Cur > 1
+THEN
+NOT DB_AMP_VoidCapsule_RerollCostActive(_Cur);
+DB_AMP_VoidCapsule_RerollCostActive(1);
+
+EXITSECTION
+
+ENDEXITSECTION

@@ -1,0 +1,169 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+DB_AMP_Plus_Asc_State(0);
+
+KBSECTION
+
+// hard-mode starter chest on the nautiloid: an emptied chest is deleted shortly after, so the fact is written on the removal itself
+// the window waits for the loot sheet to close: a message box opened in the removal tick collides with that sheet
+
+IF
+RemovedFrom((ITEM)_Item, (GUIDSTRING)_Container)
+AND
+_Container == AMP_HardChest_000_709ef1e7-4f8d-4be0-972d-d2a7898fc797
+AND
+IsInventoryEmpty(_Container, 1)
+AND
+DB_AMP_Plus_Asc_State(0)
+AND
+NOT DB_AMP_Plus_Asc_ChestDone(1)
+THEN
+DB_AMP_Plus_Asc_ChestDone(1);
+TimerLaunch("AMP_Plus_Asc_Fallback", 60000);
+TimerLaunch("AMP_Plus_Asc_Open", 2000);
+TimerLaunch("AMP_Plus_Asc_Retry", 15000);
+
+// the same on the astral chest tag: an instance spawned from the template carries its own guid,
+// the tag is what the chest is deleted by, so both readings name the same body
+
+IF
+RemovedFrom((ITEM)_Item, (GUIDSTRING)_Container)
+AND
+IsTagged(_Container, ASTRAL_CHEST_KNOCK_d5d006a2-613a-4c2e-87b4-a529c2ce9816, 1)
+AND
+IsInventoryEmpty(_Container, 1)
+AND
+DB_AMP_Plus_Asc_State(0)
+AND
+NOT DB_AMP_Plus_Asc_ChestDone(1)
+THEN
+DB_AMP_Plus_Asc_ChestDone(1);
+TimerLaunch("AMP_Plus_Asc_Fallback", 60000);
+TimerLaunch("AMP_Plus_Asc_Open", 2000);
+TimerLaunch("AMP_Plus_Asc_Retry", 15000);
+TimerLaunch("AMP_Plus_Asc_Nag", 60000);
+
+// the difficulty mode may still be unset when the chest is emptied: while the chest fact exists and
+// the window has not opened, the offer is repeated until it takes
+
+IF
+TimerFinished("AMP_Plus_Asc_Retry")
+AND
+DB_AMP_Plus_Asc_ChestDone(1)
+AND
+DB_AMP_Plus_Asc_State(0)
+THEN
+PROC_AMP_Plus_Asc_Offer();
+PROC_AMP_Plus_Asc_Reopen();
+TimerLaunch("AMP_Plus_Asc_Retry", 15000);
+
+IF
+TimerFinished("AMP_Plus_Asc_Open")
+THEN
+PROC_AMP_Plus_Asc_Offer();
+PROC_AMP_Plus_Asc_Reopen();
+
+// the same offer: kept as the name the fallback and the reopen rules call
+
+PROC
+PROC_AMP_Plus_Asc_OfferAnywhere()
+AND
+DB_AMP_Plus_Asc_ChestDone(1)
+AND
+DB_AMP_Plus_Asc_State(0)
+AND
+DB_AMP_Difficulty_Mode("IMPOSSIBLE")
+AND
+GetHostCharacter((CHARACTER)_Host)
+THEN
+NOT DB_AMP_Plus_Asc_State(0);
+DB_AMP_Plus_Asc_State(1);
+
+// safety net: the window is forced 10 minutes after the chest was emptied, whatever blocked it
+
+IF
+TimerFinished("AMP_Plus_Asc_Fallback")
+THEN
+PROC_AMP_Plus_Asc_OfferAnywhere();
+PROC_AMP_Plus_Asc_Reopen();
+
+// timers do not survive a save: the fallback restarts on load while the chest fact exists
+
+IF
+SavegameLoaded()
+AND
+DB_AMP_Plus_Asc_ChestDone(1)
+THEN
+TimerLaunch("AMP_Plus_Asc_Fallback", 60000);
+TimerLaunch("AMP_Plus_Asc_Retry", 5000);
+TimerLaunch("AMP_Plus_Asc_Nag", 5000);
+
+// state 0 -> 1 is decided after looting: the run must be Hard. The chest fact names the one starter
+// chest, and the nautiloid spans several regions, so the host's region is not read here
+
+PROC
+PROC_AMP_Plus_Asc_Offer()
+AND
+DB_AMP_Plus_Asc_ChestDone(1)
+AND
+DB_AMP_Plus_Asc_State(0)
+AND
+DB_AMP_Difficulty_Mode("IMPOSSIBLE")
+AND
+GetHostCharacter((CHARACTER)_Host)
+THEN
+NOT DB_AMP_Plus_Asc_State(0);
+DB_AMP_Plus_Asc_State(1);
+
+// a pending window that was lost is asked for again: the state leaves 1, 3 and 4 only on an answer
+
+IF
+TimerFinished("AMP_Plus_Asc_Nag")
+AND
+DB_AMP_Plus_Asc_State(1)
+THEN
+PROC_AMP_Plus_Asc_Reopen();
+TimerLaunch("AMP_Plus_Asc_Nag", 60000);
+
+IF
+TimerFinished("AMP_Plus_Asc_Nag")
+AND
+DB_AMP_Plus_Asc_State(3)
+THEN
+PROC_AMP_Plus_Asc_Reopen();
+TimerLaunch("AMP_Plus_Asc_Nag", 60000);
+
+IF
+TimerFinished("AMP_Plus_Asc_Nag")
+AND
+DB_AMP_Plus_Asc_State(4)
+THEN
+PROC_AMP_Plus_Asc_Reopen();
+TimerLaunch("AMP_Plus_Asc_Nag", 60000);
+
+// a window opened mid-fight is lost: after any fight the pending window is shown
+
+IF
+CombatEnded((GUIDSTRING)_C)
+THEN
+PROC_AMP_Plus_Asc_Offer();
+PROC_AMP_Plus_Asc_Reopen();
+
+// a window does not survive a save: after a load the pending window is shown again
+
+IF
+SavegameLoaded()
+THEN
+TimerLaunch("AMP_Plus_Asc_Reopen", 3000);
+
+IF
+TimerFinished("AMP_Plus_Asc_Reopen")
+THEN
+PROC_AMP_Plus_Asc_Offer();
+PROC_AMP_Plus_Asc_Reopen();
+
+EXITSECTION
+
+ENDEXITSECTION

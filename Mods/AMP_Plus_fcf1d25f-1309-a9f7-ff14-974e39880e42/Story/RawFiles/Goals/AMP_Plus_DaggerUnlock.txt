@@ -1,0 +1,128 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+// base offhand wear has two rules, "main hand is not a dagger" and "main hand is empty",
+// and an AMP dagger worn alone in the offhand answers both: two uses spent on one strike.
+// an empty main hand with the dagger in the offhand counts as the dagger hand, so only
+// the empty-hand rule wears the weapon
+
+QRY
+QRY_AMP_Dagger_MainHandIsDagger((CHARACTER)_Char)
+AND
+NOT QRY_AMP_Dagger_HasMainHandItem(_Char)
+AND
+GetEquippedItem(_Char, "Melee Offhand Weapon", (ITEM)_OffItem)
+AND
+GetTemplate(_OffItem, (ITEMROOT)_OffTemplate)
+AND
+DB_AMP_DaggerTemplate(_OffTemplate)
+THEN
+DB_NOOP(1);
+
+// a worn-out dagger is deleted straight from the hand, and its equip status stays on the
+// character; any weapon then opens locked containers. the status is dropped as soon as
+// neither hand holds a dagger of this family.
+
+QRY
+QRY_AMP_Plus_Dagger_HasDaggerEquipped((CHARACTER)_Char)
+AND
+GetEquippedItem(_Char, "Melee Main Weapon", (ITEM)_Item)
+AND
+GetTemplate(_Item, (ITEMROOT)_Template)
+AND
+DB_AMP_DaggerTemplate(_Template)
+THEN
+DB_NOOP(1);
+
+QRY
+QRY_AMP_Plus_Dagger_HasDaggerEquipped((CHARACTER)_Char)
+AND
+GetEquippedItem(_Char, "Melee Offhand Weapon", (ITEM)_Item)
+AND
+GetTemplate(_Item, (ITEMROOT)_Template)
+AND
+DB_AMP_DaggerTemplate(_Template)
+THEN
+DB_NOOP(1);
+
+PROC
+PROC_AMP_Plus_Dagger_RemoveOrphanStatus((CHARACTER)_Char)
+AND
+NOT QRY_AMP_Plus_Dagger_HasDaggerEquipped(_Char)
+THEN
+RemoveStatus(_Char, "AMP_DAGGER_U_EQUIPPED_T2", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_Char, "AMP_DAGGER_U_EQUIPPED_T3", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_Char, "AMP_DAGGER_U_EQUIPPED_T4", NULL_00000000-0000-0000-0000-000000000000);
+
+// the hit that wears the dagger out is the last one with it, so the hands are read
+// again once the hit has settled
+
+IF
+AttackedBy((ITEM)_Chest, _, (CHARACTER)_Attacker, _, _, _, _)
+AND
+IsLocked(_Chest, 1)
+AND
+HasActiveStatus(_Attacker, "AMP_DAGGER_U_EQUIPPED_T4", 1)
+THEN
+RealtimeObjectTimerLaunch(_Attacker, "AMP_Plus_DaggerUnlock_Check", 300);
+
+IF
+AttackedBy((ITEM)_Chest, _, (CHARACTER)_Attacker, _, _, _, _)
+AND
+IsLocked(_Chest, 1)
+AND
+HasActiveStatus(_Attacker, "AMP_DAGGER_U_EQUIPPED_T3", 1)
+THEN
+RealtimeObjectTimerLaunch(_Attacker, "AMP_Plus_DaggerUnlock_Check", 300);
+
+IF
+AttackedBy((ITEM)_Chest, _, (CHARACTER)_Attacker, _, _, _, _)
+AND
+IsLocked(_Chest, 1)
+AND
+HasActiveStatus(_Attacker, "AMP_DAGGER_U_EQUIPPED_T2", 1)
+THEN
+RealtimeObjectTimerLaunch(_Attacker, "AMP_Plus_DaggerUnlock_Check", 300);
+
+IF
+ObjectTimerFinished((CHARACTER)_Char, "AMP_Plus_DaggerUnlock_Check")
+THEN
+PROC_AMP_Plus_Dagger_RemoveOrphanStatus(_Char);
+
+// safety net: a locked container is struck by a hand without a dagger while the status
+// still lingers
+
+IF
+AttackedBy((ITEM)_Chest, _, (CHARACTER)_Attacker, _, _, _, _)
+AND
+IsLocked(_Chest, 1)
+AND
+NOT QRY_AMP_Plus_Dagger_HasDaggerEquipped(_Attacker)
+THEN
+PROC_AMP_Plus_Dagger_RemoveOrphanStatus(_Attacker);
+
+IF
+Equipped((ITEM)_Item, (CHARACTER)_Char)
+AND
+GetTemplate(_Item, (ITEMROOT)_Template)
+AND
+NOT DB_AMP_DaggerTemplate(_Template)
+AND
+NOT QRY_AMP_Plus_Dagger_HasDaggerEquipped(_Char)
+THEN
+PROC_AMP_Plus_Dagger_RemoveOrphanStatus(_Char);
+
+IF
+Unequipped((ITEM)_Item, (CHARACTER)_Char)
+AND
+GetTemplate(_Item, (ITEMROOT)_Template)
+AND
+DB_AMP_DaggerTemplate(_Template)
+THEN
+PROC_AMP_Plus_Dagger_RemoveOrphanStatus(_Char);
+
+EXITSECTION
+ENDEXITSECTION

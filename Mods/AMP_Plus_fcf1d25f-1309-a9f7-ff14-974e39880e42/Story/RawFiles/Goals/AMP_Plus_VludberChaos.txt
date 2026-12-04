@@ -22,6 +22,8 @@ GetTemplate(_Vludber, _Template)
 AND
 DB_AMP_Vludber_Template((CHARACTERROOT)_Template)
 AND
+IsDead((CHARACTER)_Vludber, 0)
+AND
 DB_Is_InCombat(_Char, _CombatID)
 AND
 IsCharacter(_Char, 1)
@@ -41,6 +43,8 @@ GetTemplate(_Vludber, _Template)
 AND
 DB_AMP_Vludber_Template((CHARACTERROOT)_Template)
 AND
+IsDead((CHARACTER)_Vludber, 0)
+AND
 IsCharacter(_Char, 1)
 AND
 IsDead((CHARACTER)_Char, 0)
@@ -56,6 +60,8 @@ GetTemplate(_Vludber, _Template)
 AND
 DB_AMP_Vludber_Template((CHARACTERROOT)_Template)
 AND
+IsDead((CHARACTER)_Vludber, 0)
+AND
 DB_Is_InCombat(_Char, _CombatID)
 AND
 IsCharacter(_Char, 1)
@@ -65,6 +71,36 @@ AND
 HasActiveStatus(_Char, "AMP_VLUDBER_WHY_NO_LAUGH", 0)
 THEN
 ApplyStatus(_Char, "AMP_VLUDBER_WHY_NO_LAUGH", -1.0, 1, _Vludber);
+
+// the laughter trap is Vludber's rule, a dead or departed Game Master disarms it
+
+PROC
+PROC_AMP_Plus_VludberLaughDisarm((CHARACTER)_Vludber)
+AND
+DB_Is_InCombat(_Vludber, _CombatID)
+AND
+DB_Is_InCombat(_Char, _CombatID)
+THEN
+RemoveStatus(_Char, "AMP_VLUDBER_WHY_NO_LAUGH", NULL_00000000-0000-0000-0000-000000000000);
+RemoveStatus(_Char, "AMP_VLUDBER_LAUGH_SPENT", NULL_00000000-0000-0000-0000-000000000000);
+
+IF
+Died((CHARACTER)_Vludber)
+AND
+GetTemplate(_Vludber, _Template)
+AND
+DB_AMP_Vludber_Template((CHARACTERROOT)_Template)
+THEN
+PROC_AMP_Plus_VludberLaughDisarm(_Vludber);
+
+IF
+LeftCombat((CHARACTER)_Vludber, _)
+AND
+GetTemplate(_Vludber, _Template)
+AND
+DB_AMP_Vludber_Template((CHARACTERROOT)_Template)
+THEN
+PROC_AMP_Plus_VludberLaughDisarm(_Vludber);
 
 IF
 LevelGameplayStarted(_, _)

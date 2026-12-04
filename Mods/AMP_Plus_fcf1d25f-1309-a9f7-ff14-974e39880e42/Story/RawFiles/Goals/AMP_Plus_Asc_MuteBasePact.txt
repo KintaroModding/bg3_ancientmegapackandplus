@@ -1,0 +1,29 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+KBSECTION
+
+// the old pact never arms: any fresh state is closed at once, before its timer or window can start
+
+IF
+DB_AMP_VoidPact_Offered(0)
+THEN
+NOT DB_AMP_VoidPact_Offered(0);
+DB_AMP_VoidPact_Offered(3);
+
+IF
+DB_AMP_VoidPact_Offered(1)
+THEN
+NOT DB_AMP_VoidPact_Offered(1);
+DB_AMP_VoidPact_Offered(3);
+
+IF
+DB_AMP_VoidPact_Offered(2)
+THEN
+NOT DB_AMP_VoidPact_Offered(2);
+DB_AMP_VoidPact_Offered(3);
+
+EXITSECTION
+
+ENDEXITSECTION

@@ -81,6 +81,7 @@ new entry "AMP_AcidSlime_Control"
 type "StatusData"
 using "AMP_AcidSlime_Control"
 data "Passives" "AMP_AcidSlime_Trail;AMP_Plus_AcidSlime_Regen_P"
+data "Boosts" "StatusImmunity(TEMPORARILY_HOSTILE);StatusImmunity(PERMANENTLY_HOSTILE)"
 
 new entry "AMP_Plus_AcidSlime_Regen_P"
 type "PassiveData"

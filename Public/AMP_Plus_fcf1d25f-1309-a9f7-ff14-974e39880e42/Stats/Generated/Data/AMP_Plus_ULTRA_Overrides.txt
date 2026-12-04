@@ -370,6 +370,8 @@ data "StatsFunctors" "ApplyStatus(PASSIVE_FIRE_SHIELD_CHILL,100,0);ApplyStatus(S
 new entry "AMP_PLUS_ADRIENNE_WINTERBITE"
 type "StatusData"
 data "StatusType" "BOOST"
+data "DisplayName" "h4d7fa4b5g3818g4ccbga3bfg1132201775ea;1"
+data "Description" "h73c0b812gd15cg4096gbe6fg81f67b2e6daf;1"
 data "StackId" "AMP_PLUS_ADRIENNE_WINTERBITE"
 data "StatusPropertyFlags" "DisableOverhead;DisablePortraitIndicator"
 data "OnApplyFunctors" "DealDamage(context.Target.MaxHP*12/100,Cold,Magical,,0,,true,false)"

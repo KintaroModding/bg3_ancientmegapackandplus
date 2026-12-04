@@ -44,6 +44,8 @@ AND
 NOT _C == _Host
 AND
 IsEnemy(_C, _Host, 0)
+AND
+NOT DB_AMP_Plus_Asc_P4_Carrier(_C)
 THEN
 PROC_AMP_Plus_StripEclipseDormant(_C);
 
@@ -55,6 +57,8 @@ AND
 NOT _C == _Host
 AND
 IsEnemy(_C, _Host, 0)
+AND
+NOT DB_AMP_Plus_Asc_P4_Carrier(_C)
 THEN
 PROC_AMP_Plus_StripEclipseDormant(_C);
 
@@ -66,6 +70,8 @@ AND
 NOT _C == _Host
 AND
 IsEnemy(_C, _Host, 0)
+AND
+NOT DB_AMP_Plus_Asc_P4_Carrier(_C)
 THEN
 PROC_AMP_Plus_StripEclipseDormant(_C);
 
@@ -77,6 +83,8 @@ AND
 NOT _C == _Host
 AND
 IsEnemy(_C, _Host, 0)
+AND
+NOT DB_AMP_Plus_Asc_P4_Carrier(_C)
 THEN
 PROC_AMP_Plus_StripEclipseDormant(_C);
 
@@ -88,6 +96,8 @@ AND
 NOT _C == _Host
 AND
 IsEnemy(_C, _Host, 0)
+AND
+NOT DB_AMP_Plus_Asc_P4_Carrier(_C)
 THEN
 PROC_AMP_Plus_StripEclipseDormant(_C);
 
@@ -99,6 +109,8 @@ AND
 NOT _C == _Host
 AND
 IsEnemy(_C, _Host, 0)
+AND
+NOT DB_AMP_Plus_Asc_P4_Carrier(_C)
 THEN
 PROC_AMP_Plus_StripEclipseDormant(_C);
 
@@ -110,6 +122,8 @@ AND
 NOT _C == _Host
 AND
 IsEnemy(_C, _Host, 0)
+AND
+NOT DB_AMP_Plus_Asc_P4_Carrier(_C)
 THEN
 PROC_AMP_Plus_StripEclipseDormant(_C);
 
@@ -121,6 +135,8 @@ AND
 NOT _C == _Host
 AND
 IsEnemy(_C, _Host, 0)
+AND
+NOT DB_AMP_Plus_Asc_P4_Carrier(_C)
 THEN
 PROC_AMP_Plus_StripEclipseDormant(_C);
 
@@ -156,6 +172,8 @@ AND
 GetHostCharacter((CHARACTER)_Host)
 AND
 IsEnemy(_C, _Host, 0)
+AND
+NOT DB_AMP_Plus_Asc_P4_Carrier(_C)
 THEN
 PROC_AMP_Plus_StripEclipseDormant(_C);
 
@@ -167,6 +185,8 @@ AND
 DB_AMP_Eclipse_HasInfo((CHARACTER)_C)
 AND
 NOT DB_AMP_Plus_EclipseDormant(_C)
+AND
+NOT DB_AMP_Plus_EclipseCopyStripped(_C)
 AND
 QRY_AMP_Plus_Affix_On("ECLIPSE")
 AND
@@ -196,7 +216,7 @@ THEN
 PROC_AMP_Eclipse_ApplyInfo(_C);
 ApplyStatus(_C, "AMP_ECLIPSE_RESOURCE_USER", -1.0, 1, _C);
 
-// apply-time strip gates on IsEnemy=0 so it cannot re-fire here
+// apply-time strip only fires when IsEnemy=0
 PROC
 PROC_AMP_Plus_EclipseHostilityReconcile()
 THEN
@@ -207,6 +227,8 @@ PROC_AMP_Plus_EclipseDrainDormant()
 AND
 DB_AMP_Plus_EclipseDormant((CHARACTER)_C)
 AND
+NOT DB_AMP_Plus_EclipseCopyStripped(_C)
+AND
 QRY_AMP_Plus_Affix_On("ECLIPSE")
 AND
 GetHostCharacter((CHARACTER)_Host)
@@ -215,6 +237,19 @@ IsEnemy(_C, _Host, 1)
 AND
 // same gate as the reconcile pass: only a real boss carrier comes back
 IsBoss(_C, 1)
+THEN
+NOT DB_AMP_Plus_EclipseDormant(_C);
+PROC_AMP_Eclipse_ApplyInfo(_C);
+ApplyStatus(_C, "AMP_ECLIPSE_RESOURCE_USER", -1.0, 1, _C);
+PROC_AMP_Plus_EclipseDrainDormant();
+PROC
+PROC_AMP_Plus_EclipseDrainDormant()
+AND
+DB_AMP_Plus_EclipseDormant((CHARACTER)_C)
+AND
+DB_AMP_Plus_Asc_P4_Carrier(_C)
+AND
+QRY_AMP_Plus_Affix_On("ECLIPSE")
 THEN
 NOT DB_AMP_Plus_EclipseDormant(_C);
 PROC_AMP_Eclipse_ApplyInfo(_C);

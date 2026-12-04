@@ -16,6 +16,9 @@ DB_AMP_Plus_ShardTemenos(9, "AMP_SHARD_TEMENOS_WEB");
 DB_AMP_Plus_ShardTemenos(10, "AMP_SHARD_TEMENOS_VINES");
 DB_AMP_Plus_ShardTemenos(11, "AMP_SHARD_TEMENOS_BLOOM");
 DB_AMP_Plus_ShardTemenos(12, "AMP_SHARD_TEMENOS_BRINE");
+DB_AMP_Plus_ShardRecurrence_Unstacked("SCL_PLAQUES_INT_PASS");
+DB_AMP_Plus_ShardRecurrence_Unstacked("SCL_PLAQUES_WIS_PASS");
+DB_AMP_Plus_ShardRecurrence_Unstacked("SCL_PLAQUES_CHA_PASS");
 
 KBSECTION
 
@@ -131,6 +134,46 @@ THEN
 NOT DB_AMP_Plus_ShardRecurrence_ChoiceOpen(_Char);
 RemoveSpell(_Char, "Shout_AMP_Plus_Recurrence_TollChoice", 1);
 
+// the toll is the helmet's price: it leaves with the helmet and is laid again on re-equip for every boon still worn
+
+IF
+Unequipped((ITEM)_Item, (CHARACTER)_Char)
+AND
+DB_Players(_Char)
+AND
+HasActiveStatus(_Item, "AMP_SHARD_HEAD_RECURRENCE", 1)
+THEN
+PROC_AMP_Plus_ShardRecurrence_DrainCharged(_Char);
+PROC_AMP_Plus_ShardRecurrence_Rebuild(_Char);
+
+IF
+Equipped((ITEM)_Item, (CHARACTER)_Char)
+AND
+DB_Players(_Char)
+AND
+HasActiveStatus(_Item, "AMP_SHARD_HEAD_RECURRENCE", 1)
+AND
+DB_AMP_Plus_ShardRecurrence_Watch((STRING)_Status)
+AND
+HasActiveStatus(_Char, _Status, 1)
+THEN
+PROC_AMP_Plus_ShardRecurrence_Charge(_Char, _Status);
+PROC_AMP_Plus_ShardRecurrence_Rebuild(_Char);
+
+IF
+StatusApplied((ITEM)_Item, "AMP_SHARD_HEAD_RECURRENCE", _, _)
+AND
+GetInventoryOwner(_Item, (CHARACTER)_Char)
+AND
+DB_Players(_Char)
+AND
+DB_AMP_Plus_ShardRecurrence_Watch((STRING)_Status)
+AND
+HasActiveStatus(_Char, _Status, 1)
+THEN
+PROC_AMP_Plus_ShardRecurrence_Charge(_Char, _Status);
+PROC_AMP_Plus_ShardRecurrence_Rebuild(_Char);
+
 IF
 Equipped((ITEM)_Item, (CHARACTER)_Char)
 AND
@@ -166,6 +209,16 @@ AND
 NOT DB_AMP_Plus_ShardRecurrence_ChoiceOpen(_Char)
 THEN
 DB_AMP_Plus_ShardRecurrence_ChoiceOpen(_Char);
+AddSpell(_Char, "Shout_AMP_Plus_Recurrence_TollChoice", 0, 1);
+
+// ChoiceOpen can outlive the spell (save/load), the spell is then re-added without reopening the flag
+PROC
+PROC_AMP_Plus_ShardRecurrence_OfferPick((CHARACTER)_Char)
+AND
+DB_AMP_Plus_ShardRecurrence_ChoiceOpen(_Char)
+AND
+HasSpell(_Char, "Shout_AMP_Plus_Recurrence_TollChoice", 0)
+THEN
 AddSpell(_Char, "Shout_AMP_Plus_Recurrence_TollChoice", 0, 1);
 
 IF
@@ -211,7 +264,7 @@ THEN
 NOT DB_AMP_Plus_ShardRecurrence_ChoiceOpen(_Char);
 RemoveSpell(_Char, "Shout_AMP_Plus_Recurrence_TollChoice", 1);
 
-// rest strips these boons before it ends, so read at start and lay back at end
+// rest strips these boons before it ends: read at start and lay back at end
 
 IF
 LongRestStarted()
@@ -235,6 +288,8 @@ PROC
 PROC_AMP_Plus_ShardRecurrence_DrainKeptReturn()
 AND
 DB_AMP_Plus_ShardRecurrence_Kept((CHARACTER)_Char, (STRING)_Status)
+AND
+IsInCombat(_Char, 0)
 THEN
 NOT DB_AMP_Plus_ShardRecurrence_Kept(_Char, _Status);
 PROC_AMP_Plus_ShardRecurrence_Return(_Char, _Status);
@@ -251,8 +306,26 @@ ApplyStatus(_Char, _Status, -1.0, 1, _Char);
 PROC_AMP_Plus_ShardRecurrence_Charge(_Char, _Status);
 PROC_AMP_Plus_ShardRecurrence_Rebuild(_Char);
 
-// a region change is a rest without the rest: the buffs are gone before anything can read them,
-// so every watched buff seen on the wearer is remembered and laid back on the next level
+IF
+LongRestFinished()
+AND
+DB_Players((CHARACTER)_Char)
+AND
+HasActiveStatus(_Char, "AMP_SHARD_CHAR_RECURRENCE", 1)
+THEN
+RealtimeObjectTimerLaunch(_Char, "AMP_Plus_ShardRecurrence_RestDedup", 1000);
+
+IF
+ObjectTimerFinished((CHARACTER)_Char, "AMP_Plus_ShardRecurrence_RestDedup")
+AND
+DB_Players(_Char)
+AND
+HasActiveStatus(_Char, "AMP_SHARD_CHAR_RECURRENCE", 1)
+THEN
+PROC_AMP_Plus_ShardRecurrence_Dedup(_Char);
+
+// a region change is a rest without the rest: the buffs are gone before anything can read them.
+// every watched buff seen on the wearer is remembered and laid back on the next level
 
 IF
 StatusApplied((CHARACTER)_Char, (STRING)_Status, _, _)
@@ -265,10 +338,38 @@ DB_AMP_Plus_ShardRecurrence_Watch(_Status)
 THEN
 DB_AMP_Plus_ShardRecurrence_Held(_Char, _Status);
 
+// a buff that ends during play is not held; a removal during a level unload is a region change and keeps it
+IF
+StatusRemoved((CHARACTER)_Char, (STRING)_Status, _, _)
+AND
+DB_Players(_Char)
+AND
+DB_AMP_Plus_ShardRecurrence_Watch(_Status)
+AND
+DB_AMP_Plus_ShardRecurrence_Held(_Char, _Status)
+AND
+NOT DB_AMP_Plus_ShardRecurrence_Leaving(1)
+THEN
+NOT DB_AMP_Plus_ShardRecurrence_Held(_Char, _Status);
+
+IF
+LevelUnloading((STRING)_Level)
+THEN
+DB_AMP_Plus_ShardRecurrence_Leaving(1);
+
+IF
+LevelGameplayStarted(_, _)
+THEN
+NOT DB_AMP_Plus_ShardRecurrence_Leaving(1);
+
+// the transfer status is stripped by the base on unequip, so the tolls are dropped here too
+// (the Unequipped rule above needs the helmet status, which may already be gone at that point)
 IF
 StatusRemoved((CHARACTER)_Char, "AMP_SHARD_CHAR_RECURRENCE", _, _)
 THEN
 PROC_AMP_Plus_ShardRecurrence_DrainHeld(_Char);
+PROC_AMP_Plus_ShardRecurrence_DrainCharged(_Char);
+PROC_AMP_Plus_ShardRecurrence_Rebuild(_Char);
 
 PROC
 PROC_AMP_Plus_ShardRecurrence_DrainHeld((CHARACTER)_Char)
@@ -278,10 +379,27 @@ THEN
 NOT DB_AMP_Plus_ShardRecurrence_Held(_Char, _Status);
 PROC_AMP_Plus_ShardRecurrence_DrainHeld(_Char);
 
+PROC
+PROC_AMP_Plus_ShardRecurrence_DrainCharged((CHARACTER)_Char)
+AND
+DB_AMP_Plus_ShardRecurrence_Charged(_Char, (STRING)_Boon, (STRING)_Toll)
+THEN
+NOT DB_AMP_Plus_ShardRecurrence_Charged(_Char, _Boon, _Toll);
+PROC_AMP_Plus_ShardRecurrence_DrainCharged(_Char);
+
+// statuses are not laid back yet when the level starts: the check waits for the level to settle
+
 IF
 LevelGameplayStarted(_, _)
 AND
 DB_Players((CHARACTER)_Char)
+THEN
+RealtimeObjectTimerLaunch(_Char, "AMP_Plus_ShardRecurrence_Return", 3000);
+
+IF
+ObjectTimerFinished((CHARACTER)_Char, "AMP_Plus_ShardRecurrence_Return")
+AND
+DB_Players(_Char)
 AND
 HasActiveStatus(_Char, "AMP_SHARD_CHAR_RECURRENCE", 1)
 AND
@@ -290,6 +408,39 @@ AND
 NOT HasActiveStatus(_Char, _Status, 1)
 THEN
 PROC_AMP_Plus_ShardRecurrence_Return(_Char, _Status);
+
+// one pass per character keeps a single copy of every boon
+
+IF
+ObjectTimerFinished((CHARACTER)_Char, "AMP_Plus_ShardRecurrence_Return")
+AND
+DB_Players(_Char)
+AND
+HasActiveStatus(_Char, "AMP_SHARD_CHAR_RECURRENCE", 1)
+THEN
+PROC_AMP_Plus_ShardRecurrence_Dedup(_Char);
+
+PROC
+PROC_AMP_Plus_ShardRecurrence_Dedup((CHARACTER)_Char)
+AND
+DB_AMP_Plus_ShardRecurrence_Unstacked((STRING)_Status)
+AND
+HasActiveStatus(_Char, _Status, 1)
+THEN
+PROC_AMP_Plus_ShardRecurrence_Strip(_Char, _Status, 64);
+PROC_AMP_Plus_ShardRecurrence_Return(_Char, _Status);
+
+PROC
+PROC_AMP_Plus_ShardRecurrence_Strip((CHARACTER)_Char, (STRING)_Status, (INTEGER)_Left)
+AND
+_Left > 0
+AND
+HasActiveStatus(_Char, _Status, 1)
+AND
+IntegerSubtract(_Left, 1, (INTEGER)_Next)
+THEN
+RemoveStatus(_Char, _Status, _Char);
+PROC_AMP_Plus_ShardRecurrence_Strip(_Char, _Status, _Next);
 
 PROC
 PROC_AMP_Plus_ShardRecurrence_Charge((CHARACTER)_Char, (STRING)_Status)
@@ -318,10 +469,22 @@ NOT DB_AMP_Plus_ShardRecurrence_Charged(_Char, _Status, _Toll);
 PROC_AMP_Plus_ShardRecurrence_Rebuild(_Char);
 
 PROC
+PROC_AMP_Plus_ShardRecurrence_StripToll((CHARACTER)_Char, (STRING)_Toll, (INTEGER)_Left)
+AND
+_Left > 0
+AND
+HasActiveStatus(_Char, _Toll, 1)
+AND
+IntegerSubtract(_Left, 1, (INTEGER)_Next)
+THEN
+RemoveStatus(_Char, _Toll, NULL_00000000-0000-0000-0000-000000000000);
+PROC_AMP_Plus_ShardRecurrence_StripToll(_Char, _Toll, _Next);
+
+PROC
 PROC_AMP_Plus_ShardRecurrence_Rebuild((CHARACTER)_Char)
 THEN
-RemoveStatus(_Char, "AMP_SHARD_RECURRENCE_TOLL_HP", NULL_00000000-0000-0000-0000-000000000000);
-RemoveStatus(_Char, "AMP_SHARD_RECURRENCE_TOLL_AC", NULL_00000000-0000-0000-0000-000000000000);
+PROC_AMP_Plus_ShardRecurrence_StripToll(_Char, "AMP_SHARD_RECURRENCE_TOLL_HP", 64);
+PROC_AMP_Plus_ShardRecurrence_StripToll(_Char, "AMP_SHARD_RECURRENCE_TOLL_AC", 64);
 DB_AMP_Plus_ShardRecurrence_Rebuilding(_Char);
 ObjectTimerLaunch(_Char, "AMP_Plus_ShardRecurrence_Rebuild", 1000);
 
@@ -340,10 +503,12 @@ DB_AMP_Plus_ShardRecurrence_Charged(_Char, _, (STRING)_Toll)
 THEN
 ApplyStatus(_Char, _Toll, -1.0, 1, _Char);
 
+// a camp attack ends the rest before it finishes, the boons read at start are laid back all the same
+
 IF
 LongRestCancelled()
 THEN
-PROC_AMP_Plus_ShardRecurrence_DrainKept();
+PROC_AMP_Plus_ShardRecurrence_DrainKeptReturn();
 
 PROC
 PROC_AMP_Plus_ShardRecurrence_DrainKept()
@@ -385,7 +550,7 @@ THEN
 ApplyStatus(_Char, "UND_BOOOALBLESSING", -1.0, 1, NULL_00000000-0000-0000-0000-000000000000);
 
 
-// Trepanation reads a marker, not Ally(): a maddened wearer has no allies left
+// Trepanation reads a marker: a maddened wearer has no allies left
 
 IF
 EnteredCombat((CHARACTER)_Char, (GUIDSTRING)_CombatID)
@@ -608,7 +773,7 @@ DB_AMP_Plus_Lamb_Gifts(_W, _Marker, (INTEGER)_N)
 THEN
 NOT DB_AMP_Plus_Lamb_Gifts(_W, _Marker, _N);
 
-// counter row goes before the marker, so the removal frees no slot on its own
+// counter row goes before the marker: the removal frees no slot on its own
 PROC
 PROC_AMP_Plus_Lamb_Burn((CHARACTER)_Char, (ITEM)_W, (STRING)_Marker)
 AND

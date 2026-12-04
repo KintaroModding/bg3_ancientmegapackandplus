@@ -22,14 +22,14 @@ DB_AMP_Plus_Pyre_DecaySched(0);
 
 // Osiris bodies only add, a second one over the base would grade twice. The base copy is disarmed instead
 
-// react to the fact, not the event: the base re-arms whenever another creature joins
+// react to the fact hook: the base re-arms whenever another creature joins
 
 IF
 DB_AMP_Pyre_BossCombat((GUIDSTRING)_CombatID)
 THEN
 NOT DB_AMP_Pyre_BossCombat(_CombatID);
 
-// Ketheric arena death bloom is an object that joins combat, creature check goes first
+// Ketheric arena death bloom joins combat as an object, the creature check goes first
 
 QRY
 QRY_AMP_Plus_Pyre_Hostile((CHARACTER)_Char)
@@ -78,6 +78,26 @@ AND
 QRY_AMP_Plus_Affix_On("PYRE")
 AND
 IsBoss(_Char, 1)
+AND
+NOT DB_AMP_Plus_Pyre_Boss(_CombatID)
+THEN
+DB_AMP_Plus_Pyre_Boss(_CombatID);
+DB_AMP_Plus_Pyre_Pts(_CombatID, 0);
+DB_AMP_Plus_Pyre_Cool(_CombatID, 0);
+DB_AMP_Plus_Pyre_Kills(_CombatID, 0);
+DB_AMP_Plus_Pyre_AcidN(_CombatID, 0);
+DB_AMP_Plus_Pyre_BurnN(_CombatID, 0);
+
+// Hard mode: every hostile fight carries the Pyre
+
+IF
+EnteredCombat((CHARACTER)_Char, (GUIDSTRING)_CombatID)
+AND
+QRY_AMP_Plus_Affix_On("PYRE")
+AND
+DB_AMP_GameMode("HARD")
+AND
+QRY_AMP_Plus_Pyre_Hostile(_Char)
 AND
 NOT DB_AMP_Plus_Pyre_Boss(_CombatID)
 THEN
@@ -650,7 +670,7 @@ DB_AMP_Plus_Pyre_Boss(_CombatID)
 THEN
 PROC_AMP_Plus_Pyre_AddCool(_CombatID, 5);
 
-// buffer is zeroed, not retracted, so the fallback body below stays inert
+// buffer is zeroed: the fallback body below stays inert
 
 IF
 CombatRoundStarted((GUIDSTRING)_CombatID, _)

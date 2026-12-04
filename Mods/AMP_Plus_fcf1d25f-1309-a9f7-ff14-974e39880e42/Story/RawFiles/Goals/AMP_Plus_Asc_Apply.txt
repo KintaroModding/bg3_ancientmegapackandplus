@@ -1,0 +1,259 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+
+// one status per ascension and price pair, the pair is fixed once the dialog ends
+DB_AMP_Plus_Asc_PairStatus(1, 1, "AMP_PLUS_ASC_A1_P1");
+DB_AMP_Plus_Asc_PairStatus(1, 2, "AMP_PLUS_ASC_A1_P2");
+DB_AMP_Plus_Asc_PairStatus(1, 3, "AMP_PLUS_ASC_A1_P3");
+DB_AMP_Plus_Asc_PairStatus(1, 4, "AMP_PLUS_ASC_A1_P4");
+DB_AMP_Plus_Asc_PairStatus(2, 1, "AMP_PLUS_ASC_A2_P1");
+DB_AMP_Plus_Asc_PairStatus(2, 2, "AMP_PLUS_ASC_A2_P2");
+DB_AMP_Plus_Asc_PairStatus(2, 3, "AMP_PLUS_ASC_A2_P3");
+DB_AMP_Plus_Asc_PairStatus(2, 4, "AMP_PLUS_ASC_A2_P4");
+DB_AMP_Plus_Asc_PairStatus(3, 1, "AMP_PLUS_ASC_A3_P1");
+DB_AMP_Plus_Asc_PairStatus(3, 2, "AMP_PLUS_ASC_A3_P2");
+DB_AMP_Plus_Asc_PairStatus(3, 3, "AMP_PLUS_ASC_A3_P3");
+DB_AMP_Plus_Asc_PairStatus(3, 4, "AMP_PLUS_ASC_A3_P4");
+DB_AMP_Plus_Asc_PairStatus(4, 1, "AMP_PLUS_ASC_A4_P1");
+DB_AMP_Plus_Asc_PairStatus(4, 2, "AMP_PLUS_ASC_A4_P2");
+DB_AMP_Plus_Asc_PairStatus(4, 3, "AMP_PLUS_ASC_A4_P3");
+DB_AMP_Plus_Asc_PairStatus(4, 4, "AMP_PLUS_ASC_A4_P4");
+DB_AMP_Plus_Asc_Wrath(0);
+
+KBSECTION
+
+// the pair status is permanent and carries stacks of its own, so a member takes it exactly once; the marker also covers recruits who join after the dialog
+// the Faint Heart pair waits for its first fled combat: zero charges means no status, the queue below adds one stack per flight
+
+IF
+DB_AMP_Plus_Asc_State(5)
+AND
+DB_AMP_Plus_Asc_Ascension((INTEGER)_Asc)
+AND
+DB_AMP_Plus_Asc_Price((INTEGER)_Price)
+AND
+_Price != 3
+AND
+DB_AMP_Plus_Asc_PairStatus(_Asc, _Price, (STRING)_Status)
+AND
+DB_Players((CHARACTER)_Player)
+AND
+NOT DB_AMP_Plus_Asc_PairGiven(_Player)
+THEN
+ApplyStatus(_Player, _Status, -1.0, 1, _Player);
+DB_AMP_Plus_Asc_PairGiven(_Player);
+
+IF
+DB_AMP_Plus_Asc_State(5)
+AND
+DB_AMP_Plus_Asc_Price(3)
+AND
+DB_Players((CHARACTER)_Player)
+AND
+NOT DB_AMP_Plus_Asc_PairGiven(_Player)
+THEN
+DB_AMP_Plus_Asc_PairGiven(_Player);
+
+// combat membership is recorded here: LeftCombat names only the creature that walked out and says nothing about where it went
+
+IF
+EnteredCombat((CHARACTER)_Creature, (GUIDSTRING)_Combat)
+AND
+NOT IsPlayer(_Creature, 1)
+THEN
+DB_AMP_Plus_Asc_FoeInCombat(_Combat, _Creature);
+
+// a creature that leaves or dies stops holding the fight open; its own flight leaves the party count alone
+
+IF
+LeftCombat((CHARACTER)_Creature, (GUIDSTRING)_Combat)
+AND
+DB_AMP_Plus_Asc_FoeInCombat(_Combat, _Creature)
+THEN
+NOT DB_AMP_Plus_Asc_FoeInCombat(_Combat, _Creature);
+
+IF
+Died((CHARACTER)_Creature)
+AND
+DB_AMP_Plus_Asc_FoeInCombat((GUIDSTRING)_Combat, _Creature)
+THEN
+NOT DB_AMP_Plus_Asc_FoeInCombat(_Combat, _Creature);
+
+// a living enemy still holds the fight open; the query keeps the decision at one row per fight
+
+QRY
+QRY_AMP_Plus_Asc_LivingFoe((GUIDSTRING)_Combat)
+AND
+DB_AMP_Plus_Asc_FoeInCombat(_Combat, (CHARACTER)_Foe)
+AND
+IsDead(_Foe, 0)
+AND
+GetHostCharacter((CHARACTER)_Host)
+AND
+IsEnemy(_Host, _Foe, 1)
+THEN
+DB_NOOP(1);
+
+// flight: a living party member leaves a fight that still holds a living enemy; one stack per fight, a second member leaving adds nothing
+
+IF
+LeftCombat((CHARACTER)_Player, (GUIDSTRING)_Combat)
+AND
+IsPlayer(_Player, 1)
+AND
+IsDead(_Player, 0)
+AND
+DB_AMP_Plus_Asc_State(5)
+AND
+DB_AMP_Plus_Asc_Price(3)
+AND
+NOT DB_AMP_Plus_Asc_Fled(_Combat)
+AND
+QRY_AMP_Plus_Asc_LivingFoe(_Combat)
+AND
+DB_AMP_Plus_Asc_Wrath((INTEGER)_Stacks)
+AND
+IntegerSum(_Stacks, 1, (INTEGER)_Next)
+THEN
+DB_AMP_Plus_Asc_Fled(_Combat);
+NOT DB_AMP_Plus_Asc_Wrath(_Stacks);
+DB_AMP_Plus_Asc_Wrath(_Next);
+
+// a fight that ends with a living enemy still standing counts as dropped: the same stack, unless the flight above already counted it
+
+IF
+CombatEnded((GUIDSTRING)_Combat)
+AND
+NOT DB_AMP_Plus_Asc_Fled(_Combat)
+AND
+DB_AMP_Plus_Asc_State(5)
+AND
+DB_AMP_Plus_Asc_Price(3)
+AND
+GetHostCharacter((CHARACTER)_Host)
+AND
+IsDead(_Host, 0)
+AND
+QRY_AMP_Plus_Asc_LivingFoe(_Combat)
+AND
+DB_AMP_Plus_Asc_Wrath((INTEGER)_Stacks)
+AND
+IntegerSum(_Stacks, 1, (INTEGER)_Next)
+THEN
+DB_AMP_Plus_Asc_Fled(_Combat);
+NOT DB_AMP_Plus_Asc_Wrath(_Stacks);
+DB_AMP_Plus_Asc_Wrath(_Next);
+
+// closed fights keep no membership: the marker is written first so the decision above is never read after its rows are gone
+
+IF
+CombatEnded((GUIDSTRING)_Combat)
+AND
+NOT DB_AMP_Plus_Asc_CombatDone(_Combat)
+THEN
+DB_AMP_Plus_Asc_CombatDone(_Combat);
+
+IF
+DB_AMP_Plus_Asc_CombatDone((GUIDSTRING)_Combat)
+AND
+DB_AMP_Plus_Asc_FoeInCombat(_Combat, (CHARACTER)_Creature)
+THEN
+NOT DB_AMP_Plus_Asc_FoeInCombat(_Combat, _Creature);
+
+IF
+DB_AMP_Plus_Asc_CombatDone((GUIDSTRING)_Combat)
+AND
+DB_AMP_Plus_Asc_Fled(_Combat)
+AND
+NOT DB_AMP_Plus_Asc_FoeInCombat(_Combat, _)
+THEN
+NOT DB_AMP_Plus_Asc_Fled(_Combat);
+
+IF
+DB_AMP_Plus_Asc_CombatDone((GUIDSTRING)_Combat)
+AND
+NOT DB_AMP_Plus_Asc_FoeInCombat(_Combat, _)
+AND
+NOT DB_AMP_Plus_Asc_Fled(_Combat)
+THEN
+NOT DB_AMP_Plus_Asc_CombatDone(_Combat);
+
+// a member who waited in camp could not take the stack off level: on arrival the counter restarts from what the character actually carries
+
+IF
+EnteredLevel((CHARACTER)_Player, _, _)
+AND
+IsPlayer(_Player, 1)
+AND
+DB_AMP_Plus_Asc_WrathGiven(_Player, (INTEGER)_Given)
+AND
+_Given > 0
+AND
+NOT DB_AMP_Plus_Asc_WrathQueue(_Player, _)
+AND
+DB_AMP_Plus_Asc_Ascension((INTEGER)_Asc)
+AND
+DB_AMP_Plus_Asc_PairStatus(_Asc, 3, (STRING)_Status)
+AND
+NOT HasAppliedStatus(_Player, _Status, 0)
+THEN
+NOT DB_AMP_Plus_Asc_WrathGiven(_Player, _Given);
+DB_AMP_Plus_Asc_WrathGiven(_Player, 0);
+
+// a member starts at zero stacks and takes the difference through the queue, so a recruit and a member who left both catch up with one rule
+
+IF
+DB_AMP_Plus_Asc_State(5)
+AND
+DB_AMP_Plus_Asc_Price(3)
+AND
+DB_Players((CHARACTER)_Player)
+AND
+NOT DB_AMP_Plus_Asc_WrathGiven(_Player, _)
+THEN
+DB_AMP_Plus_Asc_WrathGiven(_Player, 0);
+
+IF
+DB_AMP_Plus_Asc_Wrath((INTEGER)_Stacks)
+AND
+DB_AMP_Plus_Asc_WrathGiven((CHARACTER)_Player, (INTEGER)_Given)
+AND
+_Given < _Stacks
+AND
+IntegerSubtract(_Stacks, _Given, (INTEGER)_Left)
+AND
+NOT DB_AMP_Plus_Asc_WrathQueue(_Player, _)
+THEN
+DB_AMP_Plus_Asc_WrathQueue(_Player, _Left);
+
+// one application per pass: the counter moves with the queue, so the row above cannot refill an empty queue
+
+IF
+DB_AMP_Plus_Asc_WrathQueue((CHARACTER)_Player, (INTEGER)_Left)
+AND
+_Left > 0
+AND
+IntegerSubtract(_Left, 1, (INTEGER)_Rest)
+AND
+DB_AMP_Plus_Asc_WrathGiven(_Player, (INTEGER)_Given)
+AND
+IntegerSum(_Given, 1, (INTEGER)_GivenNext)
+AND
+DB_AMP_Plus_Asc_Ascension((INTEGER)_Asc)
+AND
+DB_AMP_Plus_Asc_PairStatus(_Asc, 3, (STRING)_Status)
+THEN
+NOT DB_AMP_Plus_Asc_WrathQueue(_Player, _Left);
+NOT DB_AMP_Plus_Asc_WrathGiven(_Player, _Given);
+ApplyStatus(_Player, _Status, -1.0, 1, _Player);
+DB_AMP_Plus_Asc_WrathGiven(_Player, _GivenNext);
+DB_AMP_Plus_Asc_WrathQueue(_Player, _Rest);
+
+IF
+DB_AMP_Plus_Asc_WrathQueue((CHARACTER)_Player, 0)
+THEN
+NOT DB_AMP_Plus_Asc_WrathQueue(_Player, 0);
+
+EXITSECTION
+ENDEXITSECTION
